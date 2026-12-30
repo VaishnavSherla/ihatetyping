@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://raw.githubusercontent.com https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<title>Speech to Text: free voice to text and audio to text, offline</title>
+<meta name="description" content="Free speech to text, voice to text and audio to text in English, Hindi, Telugu, Tamil and 70 more languages. Works offline on your device. No account, no uploads.">
+<link rel="canonical" href="{{SITE}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Speech to Text: free voice to text and audio to text">
+<meta property="og:description" content="Transcribe your microphone, computer audio or files. No account, no uploads, works offline.">
+<meta property="og:url" content="{{SITE}}">
+<meta property="og:image" content="{{SITE}}icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b6b50" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111715" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<script type="application/ld+json">{{JSONLD}}</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="#transcribe"><img src="icons/icon.svg" alt="" width="32" height="32"> {{NAME}}</a>
+  <nav aria-label="Main">
+    <a href="#transcribe">Transcribe</a>
+    <a href="#history">History</a>
+    <a href="#settings">Settings</a>
+  </nav>
+  <div class="bar-end">
+    <button type="button" id="install" class="outline" hidden>Install app</button>
+    <a href="{{REPO}}" rel="noopener">★ Star on GitHub</a>
+  </div>
+</header>
+
+<main id="main">
+<section id="view-transcribe" aria-labelledby="h-transcribe">
+  <h1 id="h-transcribe">Speech to text, voice to text and audio to text</h1>
+  <p class="weak">Free, and it stays on your device. No account and no uploads. After a model downloads once, it works offline.</p>
+
+  <div class="controls">
+    <div class="field">
+      <span class="label" id="l-lang">Language</span>
+      <button type="button" id="lang-button" class="outline picker" aria-describedby="l-lang">English</button>
+    </div>
+    <fieldset class="field">
+      <legend>Listen to</legend>
+      <label><input type="radio" name="source" value="mic" checked> Microphone</label>
+      <label data-computer><input type="radio" name="source" value="computer"> Computer audio</label>
+      <label data-computer><input type="radio" name="source" value="both"> Both</label>
+      <p class="hint" id="source-hint"></p>
+    </fieldset>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="start" class="filled">Start transcribing</button>
+    <button type="button" id="pause" class="outline" hidden>Pause transcribing</button>
+    <button type="button" id="cancel-file" class="outline" hidden>Cancel file</button>
+  </div>
+
+  <div id="drop" class="drop">
+    <p>Or transcribe a recording you already have. Drop an audio or video file here, or choose one.</p>
+    <label class="button outline" id="file-label">Open audio or video file<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.webm,.ogg,.flac" class="sr-only"></label>
+  </div>
+
+  <div id="download" class="notice" hidden><span id="download-text"></span><progress id="download-bar" max="1" value="0" aria-label="Download progress"></progress></div>
+  <p id="status" role="status"></p>
+  <div id="meter" class="meter" hidden><span>Input level</span><meter id="level" min="0" max="1" value="0" aria-label="Input level"></meter><span id="elapsed">00:00:00</span></div>
+  <div id="quiet" class="notice" role="alert" hidden>
+    <span id="quiet-text"></span>
+    <button type="button" id="keep" class="outline">Keep listening</button>
+    <button type="button" id="more" class="text">Wait 1 more minute</button>
+  </div>
+
+  <div id="transcript" class="transcript" tabindex="0" aria-label="Transcript"><p class="weak">Your words appear here.</p></div>
+  <div class="actions">
+    <button type="button" id="copy" class="outline" hidden>Copy text</button>
+    <a id="open-session" class="button text" hidden>Edit and export transcript</a>
+  </div>
+
+  <section class="about" aria-labelledby="h-about">
+    <h2 id="h-about">What you can do</h2>
+    <ul>
+      <li>Dictate with voice to text, or transcribe meetings, lectures and videos playing on your computer.</li>
+      <li>Convert audio to text: open or drop an MP3, WAV, M4A or video file, then export TXT, Markdown, SRT or VTT.</li>
+      <li>Keep a searchable history on your own device and back it up to a file.</li>
+    </ul>
+    <p><a href="voice-to-text/">Voice to text</a> · <a href="audio-to-text/">Audio to text</a></p>
+    <h2>Languages</h2>
+    <p>{{LANGLINKS}}</p>
+    <h2>Questions</h2>
+    {{FAQ}}
+  </section>
+</section>
+
+<section id="view-history" aria-labelledby="h-history" hidden>
+  <h1 id="h-history">History</h1>
+  <div id="history-list-view">
+    <div class="field"><label for="history-search">Search transcripts</label><input type="search" id="history-search"></div>
+    <ul id="history-list" class="rows"></ul>
+    <div class="actions">
+      <button type="button" id="export-all" class="outline">Export all transcripts</button>
+      <label class="button text">Import backup<input type="file" id="import" accept="application/json,.json" class="sr-only"></label>
+    </div>
+  </div>
+  <div id="detail" hidden>
+    <p><a href="#history">Back to all transcripts</a></p>
+    <div class="field"><label for="d-title">Title</label><input id="d-title"></div>
+    <p class="weak" id="d-meta"></p>
+    <audio id="d-audio" controls hidden></audio>
+    <div class="field"><label for="d-text">Transcript</label><p class="hint">Edits save as you type. Subtitle files keep the original words and timings.</p><textarea id="d-text" rows="14" dir="auto"></textarea></div>
+    <div class="actions">
+      <button type="button" id="d-copy" class="filled">Copy text</button>
+      <button type="button" class="outline" data-export="txt">Save as TXT</button>
+      <button type="button" class="outline" data-export="md">Save as Markdown</button>
+      <button type="button" class="outline" data-export="srt">Save as SRT</button>
+      <button type="button" class="outline" data-export="vtt">Save as VTT</button>
+      <button type="button" class="outline" data-export="json">Save as JSON</button>
+      <button type="button" class="outline" data-export="wav" id="d-wav">Save audio</button>
+      <button type="button" id="d-delete" class="text danger">Delete transcript</button>
+    </div>
+  </div>
+</section>
+
+<section id="view-settings" aria-labelledby="h-settings" hidden>
+  <h1 id="h-settings">Settings</h1>
+  <form id="settings-form">
+    <h2>When nothing is being said</h2>
+    <div class="field"><label for="silenceSeconds">Wait this many seconds without new words</label>
+      <p class="hint">30 to 3600. Enter 0 to never stop by itself.</p>
+      <input type="number" id="silenceSeconds" name="silenceSeconds" min="0" max="3600" step="30" inputmode="numeric"></div>
+    <fieldset class="field"><legend>Then</legend>
+      <label><input type="radio" name="silenceAction" value="pause"> Pause, and keep the source open</label>
+      <label><input type="radio" name="silenceAction" value="stop"> Stop, and release the source</label></fieldset>
+
+    <h2>Memory and speed</h2>
+    <div class="field"><label for="keepModels">Models kept in memory</label><p class="hint">Each takes about 120 MB. Choose 1 on phones.</p>
+      <select id="keepModels" name="keepModels"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+    <div class="field"><label for="threads">Processor threads</label>
+      <select id="threads" name="threads"><option value="auto">Automatic</option><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></div>
+    <label class="check"><input type="checkbox" name="lighter"> Lighter mode: less work per second, for slow devices</label>
+
+    <h2>Recording</h2>
+    <div class="field"><label for="deviceId">Microphone</label><select id="deviceId" name="deviceId"><option value="">System default</option></select></div>
+    <label class="check"><input type="checkbox" name="cleanup"> Let the browser reduce noise (try this if your microphone is silent)</label>
+    <label class="check"><input type="checkbox" name="saveAudio"> Keep the audio with each transcript (about 115 MB per hour)</label>
+
+    <h2>Appearance</h2>
+    <div class="field"><label for="theme">Theme</label><select id="theme" name="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <div class="field"><label for="textSize">Transcript text size</label><select id="textSize" name="textSize"><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+  </form>
+
+  <h2>Downloaded models and storage</h2>
+  <p id="storage" class="weak"></p>
+  <ul id="models" class="rows"></ul>
+  <div class="actions">
+    <button type="button" id="free-memory" class="outline">Free model memory</button>
+    <button type="button" id="persist" class="outline">Protect downloads from cleanup</button>
+    <button type="button" id="delete-models" class="outline">Delete all models</button>
+    <button type="button" id="delete-everything" class="text danger">Delete all my data</button>
+  </div>
+  <p class="hint">Language models are Telegram's TinyASR, kept in this project's GitHub repository. The engine is the open-source <a href="https://github.com/dkaraush/tinyasr" rel="noopener">tinyasr</a> project, included with this site. Both are Apache 2.0. {{NAME}} is independent and not affiliated with Telegram.</p>
+</section>
+</main>
+
+<footer>
+  <p>Speech models by <a href="https://huggingface.co/TelegramMessenger/TinyASR" rel="noopener">Telegram's TinyASR</a>. Engine by <a href="https://github.com/dkaraush/tinyasr" rel="noopener">tinyasr</a>. Not affiliated with Telegram.</p>
+  <p><a href="{{REPO}}" rel="noopener">Source code on GitHub</a> · No analytics, no tracking.</p>
+</footer>
+
+<dialog id="lang-dialog" aria-labelledby="h-lang">
+  <h2 id="h-lang">Choose a language</h2>
+  <div class="field"><label for="lang-search">Search languages</label><input type="search" id="lang-search" autocomplete="off"></div>
+  <div id="lang-list" class="lang-list"></div>
+  <div class="actions"><button type="button" class="outline" id="lang-close">Close list</button></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2><p id="confirm-body"></p>
+  <form method="dialog" class="actions"><button value="yes" class="filled" id="confirm-yes"></button><button value="no" class="outline">Cancel</button></form>
+</dialog>
+<div id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="undo" class="text">Undo delete</button></div>
+</body>
+</html>

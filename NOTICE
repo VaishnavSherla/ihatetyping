@@ -1,0 +1,20 @@
+Speech to Text
+Copyright 2026 the Speech to Text authors. Licensed under the Apache License 2.0.
+
+This repository includes:
+
+  tinyasr WebAssembly engine
+  https://github.com/dkaraush/tinyasr
+  Apache License 2.0
+
+  Telegram TinyASR language models
+  https://huggingface.co/TelegramMessenger/TinyASR
+  Apache License 2.0
+
+The thread protocol in src/js/wasm-host.js and helper-worker.js, and parts of the worker logic, are adapted from
+tinyasr's web demo (Apache License 2.0) and were modified.
+
+According to the TinyASR project, its models were trained primarily on YODAS v3 (ESPnet, CC BY 3.0), and voice
+activity detection uses Silero VAD (MIT).
+
+Not affiliated with or endorsed by Telegram or the tinyasr authors.

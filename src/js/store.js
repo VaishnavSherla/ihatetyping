@@ -1,0 +1,37 @@
+// History and audio in IndexedDB. Nothing leaves the device.
+const NAME = "offlinespeech";
+let opening;
+function db() {
+  return opening ||= new Promise((resolve, reject) => {
+    const r = indexedDB.open(NAME, 1);
+    r.onupgradeneeded = () => {
+      r.result.createObjectStore("sessions", { keyPath: "id" });
+      r.result.createObjectStore("audio", { keyPath: ["id", "seq"] });
+    };
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => { opening = null; reject(r.error); };
+  });
+}
+async function run(store, mode, fn) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const tx = d.transaction(store, mode), req = fn(tx.objectStore(store));
+    tx.oncomplete = () => resolve(req?.result);
+    tx.onerror = tx.onabort = () => reject(tx.error);
+  });
+}
+const range = id => IDBKeyRange.bound([id, 0], [id, Infinity]);
+export const save = s => run("sessions", "readwrite", o => o.put(s));
+export const load = id => run("sessions", "readonly", o => o.get(id));
+export const list = async () => (await run("sessions", "readonly", o => o.getAll())).sort((a, b) => b.created - a.created);
+export const saveAudio = (id, seq, pcm) => run("audio", "readwrite", o => o.put({ id, seq, pcm }));
+export const audio = async id => (await run("audio", "readonly", o => o.getAll(range(id)))).map(r => r.pcm);
+export const remove = async id => {
+  await run("sessions", "readwrite", o => o.delete(id));
+  await run("audio", "readwrite", o => o.delete(range(id)));
+};
+export async function wipe() {
+  (await db()).close(); opening = null;
+  await new Promise(resolve => { const r = indexedDB.deleteDatabase(NAME); r.onsuccess = r.onerror = r.onblocked = resolve; });
+  await new Promise(resolve => { const r = indexedDB.deleteDatabase("bollikh"); r.onsuccess = r.onerror = r.onblocked = resolve; });
+}
