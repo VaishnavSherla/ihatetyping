@@ -26,6 +26,8 @@ export const load = id => run("sessions", "readonly", o => o.get(id));
 export const list = async () => (await run("sessions", "readonly", o => o.getAll())).sort((a, b) => b.created - a.created);
 export const saveAudio = (id, seq, pcm) => run("audio", "readwrite", o => o.put({ id, seq, pcm }));
 export const audio = async id => (await run("audio", "readonly", o => o.getAll(range(id)))).map(r => r.pcm);
+export const removeAudio = id => run("audio", "readwrite", o => o.delete(range(id)));
+export const hasAudio = async id => (await run("audio", "readonly", o => o.count(range(id)))) > 0;
 export const remove = async id => {
   await run("sessions", "readwrite", o => o.delete(id));
   await run("audio", "readwrite", o => o.delete(range(id)));

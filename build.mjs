@@ -28,11 +28,14 @@ const FAQ = [
   ["How much does it download?", "Each speech model is about 30 to 40 MB. A model downloads only when you first use that language."],
   ["How accurate is it?", "It depends on the language and the recording. Expect to proofread, especially in noisy rooms, with several speakers, or with heavy code-mixing."],
   ["Does it translate?", "Not yet. It writes down what was said, in the language it was said."],
+  ["What speech models does this use?", "Telegram TinyASR language models and the tinyasr engine. Both are Apache 2.0. Speech to Text is independent and not affiliated with Telegram."],
 ];
 const faqHtml = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("\n    ");
+const maker = { "@type": "Person", name: "Vaishnav Sherla", url: "https://www.linkedin.com/in/vaishnavsherla/", sameAs: ["https://www.linkedin.com/in/vaishnavsherla/", "https://x.com/VaishnavSherla", repo] };
 const jsonld = JSON.stringify({ "@context": "https://schema.org", "@graph": [
   { "@type": "WebApplication", name: NAME, url: site, applicationCategory: "UtilitiesApplication", operatingSystem: "Any (web browser)", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Free speech to text, voice to text and audio to text that runs on your device.", inLanguage: "en", featureList: "Offline transcription, file upload, computer audio capture, SRT and VTT export, 75+ languages" },
+    description: "Free speech to text, voice to text and audio to text that runs on your device.", inLanguage: "en", featureList: "Offline transcription, file upload, computer audio capture, SRT and VTT export, 75+ languages", author: maker },
+  maker,
   { "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
 ] });
 
@@ -42,7 +45,7 @@ const pages = [...SUGGESTED, "ru", "uk"].map(byCode);
 const links = pages.map(l => `<a href="{{ROOT}}${l.code}/">${l.name} speech to text</a>`).join(" · ");
 for (const l of pages) {
   const url = `${site}${l.code}/`, size = Math.round(FILES[l.model + ".tzf"].size / 1e6);
-  const title = `${l.name} speech to text (${l.native}), free and offline | ${NAME}`;
+  const title = `${l.name} speech to text (${l.native}), free and offline`;
   const desc = `Transcribe ${l.name} from your microphone, computer audio or files. Runs on your device with no uploads. ${size} MB model, works offline.`;
   write(`${l.code}/index.html`, `<!doctype html>
 <html lang="en">
@@ -56,21 +59,22 @@ for (const l of pages) {
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${site}icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
-<main>
-<p><a href="../">${NAME}</a></p>
+<main class="page">
+<p class="kicker"><a href="../">${NAME}</a></p>
 <h1>${l.name} speech to text <span lang="${l.code}">${l.native}</span></h1>
 <p>${desc}</p>
-<p><a class="button filled" href="../?lang=${l.code}">Transcribe ${l.name} now</a></p>
+<p class="actions"><a class="button filled" href="../?lang=${l.code}">Transcribe ${l.name}</a></p>
 <h2>How to use it</h2>
-<ol><li>Open the app. ${l.name} is already selected from the button above.</li><li>Press Start transcribing and allow the microphone, or open a recording.</li><li>Copy the text, or export it as TXT, Markdown, SRT or VTT.</li></ol>
+<ol><li>Open the app. ${l.name} is already selected from the button above.</li><li>Press Record and allow the microphone, or open a recording.</li><li>Copy the text, or export it as TXT, Markdown, SRT or VTT.</li></ol>
 <h2>What to expect</h2>
 <p>The model's authors report about ${Math.round(WER[l.code])} wrong words in every 100 for ${l.name} on the public FLEURS test set. Noise, several speakers and mixed languages raise that, so proofread anything important.</p>
 <p>The model is one download of about ${size} MB. Language models are Telegram's TinyASR, stored in this project's GitHub repository. The engine is the open-source <a href="https://github.com/dkaraush/tinyasr">tinyasr</a> project. ${NAME} is independent and not affiliated with Telegram.</p>
-<p><a href="${repo}">Source code on GitHub</a></p>
+<p>Built by <a href="https://www.linkedin.com/in/vaishnavsherla/">Vaishnav Sherla</a> · <a href="https://x.com/VaishnavSherla">X</a> · <a href="${repo}">GitHub</a></p>
 </main>
 </body>
 </html>
@@ -78,8 +82,8 @@ for (const l of pages) {
 }
 
 const extra = [
-  ["voice-to-text", "Voice to text", "Free voice to text online, in your browser. Dictate from the microphone or transcribe computer audio. No account, no uploads, works offline after the first model download."],
-  ["audio-to-text", "Audio to text", "Free audio to text converter. Open or drop an MP3, WAV, M4A or video file and get the transcript. Runs on your device, with SRT and VTT export."],
+  ["voice-to-text", "Voice to Text", "Free voice to text online, in your browser. Dictate from the microphone or transcribe computer audio. No account, no uploads, works offline after the first model download."],
+  ["audio-to-text", "Audio to Text", "Free audio to text converter. Open or drop an MP3, WAV, M4A or video file and get the transcript. Runs on your device, with SRT and VTT export."],
 ];
 for (const [slug, heading, desc] of extra) {
   const url = `${site}${slug}/`;
@@ -88,10 +92,10 @@ for (const [slug, heading, desc] of extra) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${heading} free, offline | ${NAME}</title>
+<title>Free ${heading} online, offline | ${NAME}</title>
 <meta name="description" content="${desc}">
 <link rel="canonical" href="${url}">
-<meta property="og:title" content="${heading} free, offline | ${NAME}">
+<meta property="og:title" content="Free ${heading} online, offline | ${NAME}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${site}icons/og.png">
@@ -99,12 +103,17 @@ for (const [slug, heading, desc] of extra) {
 <link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
-<main>
-<p><a href="../">${NAME}</a></p>
+<main class="page">
+<p class="kicker"><a href="../">${NAME}</a></p>
 <h1>${heading}</h1>
 <p>${desc}</p>
-<p><a class="button filled" href="../">Open ${NAME}</a></p>
-<p><a href="${repo}">Source code on GitHub</a></p>
+<p class="actions"><a class="button filled" href="../">Open ${NAME}</a></p>
+<h2>How to use it</h2>
+<ol>${slug === "voice-to-text"
+    ? "<li>Open the app and choose the language.</li><li>Press Record and speak, or share computer audio in Chrome or Edge.</li><li>Press Stop. Copy the text, or open it in Library to edit and export.</li>"
+    : "<li>Open the app and choose the language.</li><li>Upload or drop an audio or video file.</li><li>Copy the text, or open it in Library to edit and export TXT, SRT or VTT.</li>"}</ol>
+<p>Also try <a href="../${slug === "voice-to-text" ? "audio-to-text" : "voice-to-text"}/">${slug === "voice-to-text" ? "Audio to Text" : "Voice to Text"}</a>.</p>
+<p>Built by <a href="https://www.linkedin.com/in/vaishnavsherla/">Vaishnav Sherla</a> · <a href="https://x.com/VaishnavSherla">X</a> · <a href="${repo}">GitHub</a></p>
 </main>
 </body>
 </html>
@@ -120,12 +129,12 @@ if (githubModels) {
 }
 
 write("robots.txt", ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot"].map(a => `User-agent: ${a}\nAllow: /\n`).join("\n") + `\nSitemap: ${site}sitemap.xml\n`);
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[site, `${site}voice-to-text/`, `${site}audio-to-text/`, ...pages.map(l => `${site}${l.code}/`)].map(u => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
-write("llms.txt", `# ${NAME}\n\n> Free speech to text, voice to text and audio to text that runs on the user's own device in a web browser. No account, no uploads, works offline after the first model download.\n\n- App: ${site}\n- Source: ${repo}\n- Inputs: microphone, computer audio (desktop Chrome and Edge), audio or video files\n- Output: text, Markdown, SRT, VTT, JSON, WAV\n- Languages: ${LANGUAGES.map(l => l.name).join(", ")}\n- Models: Telegram TinyASR (Apache-2.0), https://huggingface.co/TelegramMessenger/TinyASR\n- Engine: tinyasr (Apache-2.0), https://github.com/dkaraush/tinyasr\n- Not included: translation, speaker labels\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[site, `${site}voice-to-text/`, `${site}audio-to-text/`, ...pages.map(l => `${site}${l.code}/`)].map(u => `<url><loc>${u}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("llms.txt", `# ${NAME}\n\n> Free speech to text, voice to text and audio to text that runs on the user's own device in a web browser. No account, no uploads, works offline after the first model download.\n\n- App: ${site}\n- Maker: Vaishnav Sherla, https://www.linkedin.com/in/vaishnavsherla/\n- Feedback: https://x.com/VaishnavSherla\n- Source: ${repo}\n- Inputs: microphone, computer audio (desktop Chrome and Edge), audio or video files\n- Output: text, Markdown, SRT, VTT, JSON, WAV\n- Languages: ${LANGUAGES.map(l => l.name).join(", ")}\n- Models: Telegram TinyASR (Apache-2.0), https://huggingface.co/TelegramMessenger/TinyASR\n- Engine: tinyasr (Apache-2.0), https://github.com/dkaraush/tinyasr\n- Not included: translation, speaker labels\n`);
 write(".nojekyll", "");
 
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-const shell = walk(out).map(f => path.relative(out, f).replaceAll("\\", "/")).filter(f => /^(index\.html|manifest\.webmanifest|css\/|js\/|engine\/|icons\/(icon|maskable))/.test(f)).sort();
+const shell = walk(out).map(f => path.relative(out, f).replaceAll("\\", "/")).filter(f => /^(index\.html|manifest\.webmanifest|css\/|js\/|engine\/|fonts\/|icons\/(icon|maskable))/.test(f)).sort();
 const version = createHash("sha256").update(shell.map(f => fs.readFileSync(path.join(out, f))).join("")).digest("hex").slice(0, 10);
 write("sw.js", fs.readFileSync(path.join(out, "sw.js"), "utf8").replace("{{VERSION}}", version).replace("{{SHELL}}", JSON.stringify(["./", ...shell])));
 console.log(`dist/ built for ${site} (${pages.length} language pages, shell ${version})`);

@@ -13,6 +13,14 @@ If it is useful to you, please star the repository: [github.com/VaishnavSherla/s
 
 The published site is [vaishnavsherla.github.io/speech-to-text](https://vaishnavsherla.github.io/speech-to-text/).
 
+## Clone without the models
+
+    git clone --depth 1 --filter=blob:none --sparse https://github.com/VaishnavSherla/speech-to-text
+    cd speech-to-text
+    git sparse-checkout set src tools test .github
+
+Built by [Vaishnav Sherla](https://www.linkedin.com/in/vaishnavsherla/).
+
 ## Run it
 
     npm start        # builds, then serves http://localhost:8080
