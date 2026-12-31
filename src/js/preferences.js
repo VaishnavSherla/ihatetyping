@@ -32,7 +32,14 @@ async function showStorage() {
   const est = await navigator.storage?.estimate?.();
   $("storage").textContent = est ? `Using ${mb(est.usage)} on this device.` : "";
   const speech = Object.keys(models.FILES).filter(f => f.endsWith(".tzf"));
-  speech.sort((a, b) => have.includes(b) - have.includes(a));
+  const rank = file => {
+    const codes = languagesOfModel(file).map(l => l.code);
+    if (codes.includes("en")) return 0;
+    if (codes.includes("te")) return 1;
+    if (codes.includes("hi")) return 2;
+    return 3;
+  };
+  speech.sort((a, b) => have.includes(b) - have.includes(a) || rank(a) - rank(b));
   $("models-skeleton").hidden = true;
   $("models").replaceChildren(...speech.filter(f => have.includes(f) || languagesOfModel(f).some(l => SUGGESTED.includes(l.code))).map(f => {
     const names = languagesOfModel(f).map(l => l.name).join(", ") || f;

@@ -344,3 +344,9 @@ body:is([data-view=record],[data-view=history]) .library-foot{display:none}
 #take i{width:14px;height:14px;border-radius:50%;background:var(--accent)}
 /* phone: the message takes the whole header instead of cutting across the title */
 @media (max-width:899px){#toast{left:6px;right:6px;width:auto;max-width:none;justify-content:space-between;border-radius:14px}}
+/* slim scrollbars that match the theme, and one left and right text edge down the sidebar */
+:root{scrollbar-color:var(--line) transparent}
+*{scrollbar-width:thin}
+.library-head{padding-inline:24px 12px}
+.library input[type=search]{padding-inline:12px}
+@media (pointer:fine){.library-scroll{scrollbar-gutter:stable both-edges;padding-inline:2px}}

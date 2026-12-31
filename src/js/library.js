@@ -78,7 +78,8 @@ export async function showLibrary() {
   const live = isBusy();
 
   const row = s => {
-    const name = s.title || "Untitled recording";
+    // recordings saved by the first version were named after their date, which the row already shows
+    const name = /^Recording \d+[\/.-]\d+[\/.-]\d+, /.test(s.title) ? "New recording" : s.title || "Untitled recording";
     const body = el("span", { className: "grow" },
       el("span", { className: "name", textContent: name, dir: "auto" }),
       el("span", { className: "meta" }, el("span", { textContent: day(s.created) }), el("span", { className: "num", textContent: length(s.duration) })));
