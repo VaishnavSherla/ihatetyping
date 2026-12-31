@@ -8,7 +8,9 @@ export function wordsToText(words) {
   return out;
 }
 export const blocksToText = blocks => blocks.map(wordsToText).map(s => s.trim()).filter(Boolean).join("\n\n");
-export const textOf = s => s.edited ?? blocksToText(s.blocks);
+/** Timed lines back to plain text. */
+export const cueText = cues => cues.reduce((out, c) => out + (!out ? "" : c.para ? "\n\n" : c.join ? "" : " ") + c.text.trim(), "");
+export const textOf = s => s.cues ? cueText(s.cues) : s.edited ?? blocksToText(s.blocks);
 export function clock(sec, sep) {
   const ms = Math.max(0, Math.round(sec * 1000)), p = (n, w = 2) => String(n).padStart(w, "0");
   const base = `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}`;
@@ -32,8 +34,11 @@ export function cues(blocks) {
   }
   return out;
 }
-export const srt = blocks => cues(blocks).map((c, i) => `${i + 1}\n${clock(c.start, ",")} --> ${clock(c.end, ",")}\n${c.text}\n`).join("\n");
-export const vtt = blocks => "WEBVTT\n\n" + cues(blocks).map(c => `${clock(c.start, ".")} --> ${clock(c.end, ".")}\n${c.text}\n`).join("\n");
+const lines = list => list.map(c => ({ ...c, text: c.text.replace(/\s*\n\s*/g, "\n").trim() })).filter(c => c.text);
+export const srtFromCues = list => lines(list).map((c, i) => `${i + 1}\n${clock(c.start, ",")} --> ${clock(c.end, ",")}\n${c.text}\n`).join("\n");
+export const vttFromCues = list => "WEBVTT\n\n" + lines(list).map(c => `${clock(c.start, ".")} --> ${clock(c.end, ".")}\n${c.text.replaceAll("-->", "->").replaceAll("&", "&amp;").replaceAll("<", "&lt;")}\n`).join("\n");
+export const srt = blocks => srtFromCues(cues(blocks));
+export const vtt = blocks => vttFromCues(cues(blocks));
 export const markdown = s => `# ${s.title}\n\n${new Date(s.created).toISOString().slice(0, 10)} · ${s.lang} · ${clock(s.duration)}\n\n${textOf(s)}\n`;
 export function wav(chunks) {
   const n = chunks.reduce((a, c) => a + c.length, 0), head = new DataView(new ArrayBuffer(44));

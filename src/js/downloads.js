@@ -39,7 +39,7 @@ async function fetchVerified(key, onProgress) {
       const buf = await new Blob(parts).arrayBuffer();
       if (await sha256(buf) !== FILES[key].sha256) { last = "The downloaded file did not match its checksum. Try again."; continue; }
       return buf;
-    } catch (err) { last = err.message || last; }
+    } catch (err) { last = err instanceof TypeError ? "Download failed. Check your connection and try again." : err.message || last; }
   }
   throw new Error(last);
 }

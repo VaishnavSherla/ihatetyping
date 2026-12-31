@@ -6,7 +6,8 @@ Free speech to text, voice to text and audio to text that runs on your own devic
 - Audio and video files, including drag and drop
 - Indian languages first: English, Hindi, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu, Odia, Assamese. Russian, Ukrainian and 60+ more are searchable
 - Works offline after a model downloads once. Installable as an app
-- History with search, editing, backup, and export to TXT, Markdown, SRT, VTT, JSON and WAV
+- Voice-recorder style library with search, playback, backup, and export to TXT, Markdown, SRT, VTT, JSON and WAV
+- Edit as plain text or line by line with timings. Subtitle exports always include your edits
 - No server, account or analytics
 
 If it is useful to you, please star the repository: [github.com/VaishnavSherla/speech-to-text](https://github.com/VaishnavSherla/speech-to-text).
@@ -24,7 +25,7 @@ Built by [Vaishnav Sherla](https://www.linkedin.com/in/vaishnavsherla/).
 ## Run it
 
     npm start        # builds, then serves http://localhost:8080
-    npm test
+    npm test         # unit tests
 
 Node 20 or newer. There are no dependencies.
 

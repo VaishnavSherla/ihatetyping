@@ -10,7 +10,7 @@ export function threadCount(setting) {
 export class Engine {
   constructor({ onEvents, onProgress, onFailure, onDownload }) {
     Object.assign(this, { onEvents, onProgress, onFailure, onDownload });
-    this.worker = null; this.lid = null; this.loaded = []; this.pending = new Map(); this.seq = 0; this.safeMode = false; this.threads = 1;
+    this.worker = null; this.lid = null; this.loaded = []; this.pending = new Map(); this.seq = 0; this.safeMode = false; this.threads = 1; this.booting = null; this.generation = 0;
   }
   fetch(key, label) {
     return get(key, (got, total) => this.onDownload(label, got, total)).finally(() => this.onDownload(null));
@@ -31,8 +31,13 @@ export class Engine {
       this.worker.postMessage({ type, id, ...data }, transfer);
     });
   }
-  async boot(threadSetting) {
-    if (this.worker) return;
+  /** Starts the worker once, even if two callers ask at the same time. */
+  boot(threadSetting) {
+    if (this.worker) return this.booting;
+    return this.booting ||= this.startWorker(threadSetting).catch(err => { this.booting = null; throw err; });
+  }
+  async startWorker(threadSetting) {
+    const generation = this.generation;
     const threads = this.safeMode ? 1 : threadCount(threadSetting);
     const [wasm, mt, vad, para] = await Promise.all([
       this.wasm("tinyasr"),
@@ -40,6 +45,7 @@ export class Engine {
       this.fetch("silero_vad.onnx", "the voice detector"),
       this.fetch("tinypar.tpar", "the paragraph helper"),
     ]);
+    if (generation !== this.generation) throw Object.assign(new Error("stopped"), { released: true });
     this.worker = new Worker(new URL("./asr-worker.js", import.meta.url), { type: "module" });
     this.worker.onmessage = ({ data: m }) => {
       if (m.type === "events") return this.onEvents(m.events, m.samples || 0, !!m.newBlock);
@@ -62,7 +68,7 @@ export class Engine {
   }
   /** Frees every loaded model by ending the workers. */
   release(reason = "stopped") {
-    this.worker?.terminate(); this.worker = null; this.loaded = [];
+    this.worker?.terminate(); this.worker = null; this.loaded = []; this.booting = null; this.generation++;
     this.lid?.terminate(); this.lid = null;
     for (const p of this.pending.values()) p.reject(Object.assign(new Error(reason), { released: true }));
     this.pending.clear();

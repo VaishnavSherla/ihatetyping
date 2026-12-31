@@ -6,7 +6,7 @@
     "scripts": {
         "build": "node build.mjs",
         "start": "node build.mjs && node tools/serve.mjs",
-        "test": "node --test test/unit.test.mjs",
+        "test": "node --test test/unit.test.mjs test/edit.test.mjs",
         "fetch-models": "node tools/fetch-models.mjs"
     }
 }

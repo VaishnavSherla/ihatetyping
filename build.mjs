@@ -21,6 +21,7 @@ fs.cpSync(src, out, { recursive: true });
 const write = (f, s) => { const dest = path.join(out, f); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, s); };
 
 const FAQ = [
+  ["Can I edit the text and export subtitles?", "Yes. Open a recording, edit it as text or line by line with start and end times, then export SRT or VTT."],
   ["Is my audio uploaded anywhere?", "No. Recognition runs in your browser. The engine and language models come from this project. Your audio and text stay on your device."],
   ["Does it work offline?", "Yes, after you have used a language once while online. You can also download models ahead of time in Settings."],
   ["Can I convert audio to text?", "Yes. Open or drop an audio or video file. MP3, WAV, M4A, MP4 and similar formats work if the browser can read them."],
@@ -36,7 +37,6 @@ const jsonld = JSON.stringify({ "@context": "https://schema.org", "@graph": [
   { "@type": "WebApplication", name: NAME, url: site, applicationCategory: "UtilitiesApplication", operatingSystem: "Any (web browser)", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     description: "Free speech to text, voice to text and audio to text that runs on your device.", inLanguage: "en", featureList: "Offline transcription, file upload, computer audio capture, SRT and VTT export, 75+ languages", author: maker },
   maker,
-  { "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
 ] });
 
 // Word error rate on the FLEURS test set, as published in the tinyasr README
@@ -68,7 +68,7 @@ for (const l of pages) {
 <p class="kicker"><a href="../">${NAME}</a></p>
 <h1>${l.name} speech to text <span lang="${l.code}">${l.native}</span></h1>
 <p>${desc}</p>
-<p class="actions"><a class="button filled" href="../?lang=${l.code}">Transcribe ${l.name}</a></p>
+<p class="actions"><a class="btn filled" href="../?lang=${l.code}">Transcribe ${l.name}</a></p>
 <h2>How to use it</h2>
 <ol><li>Open the app. ${l.name} is already selected from the button above.</li><li>Press Record and allow the microphone, or open a recording.</li><li>Copy the text, or export it as TXT, Markdown, SRT or VTT.</li></ol>
 <h2>What to expect</h2>
@@ -107,11 +107,11 @@ for (const [slug, heading, desc] of extra) {
 <p class="kicker"><a href="../">${NAME}</a></p>
 <h1>${heading}</h1>
 <p>${desc}</p>
-<p class="actions"><a class="button filled" href="../">Open ${NAME}</a></p>
+<p class="actions"><a class="btn filled" href="../">Open ${NAME}</a></p>
 <h2>How to use it</h2>
 <ol>${slug === "voice-to-text"
-    ? "<li>Open the app and choose the language.</li><li>Press Record and speak, or share computer audio in Chrome or Edge.</li><li>Press Stop. Copy the text, or open it in Library to edit and export.</li>"
-    : "<li>Open the app and choose the language.</li><li>Upload or drop an audio or video file.</li><li>Copy the text, or open it in Library to edit and export TXT, SRT or VTT.</li>"}</ol>
+    ? "<li>Open the app and choose the language.</li><li>Press Record and speak, or share computer audio in Chrome or Edge.</li><li>Press Stop. Copy the text, or it opens ready to edit and export.</li>"
+    : "<li>Open the app and choose the language.</li><li>Upload or drop an audio or video file.</li><li>Copy the text, or open the recording to edit and export TXT, SRT or VTT.</li>"}</ol>
 <p>Also try <a href="../${slug === "voice-to-text" ? "audio-to-text" : "voice-to-text"}/">${slug === "voice-to-text" ? "Audio to Text" : "Voice to Text"}</a>.</p>
 <p>Built by <a href="https://www.linkedin.com/in/vaishnavsherla/">Vaishnav Sherla</a> · <a href="https://x.com/VaishnavSherla">X</a> · <a href="${repo}">GitHub</a></p>
 </main>
@@ -119,6 +119,35 @@ for (const [slug, heading, desc] of extra) {
 </html>
 `);
 }
+
+const faqld = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+write("help/index.html", `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help and licences | ${NAME}</title>
+<meta name="description" content="Questions about ${NAME}: privacy, offline use, subtitles, languages, models and licences.">
+<link rel="canonical" href="${site}help/">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/app.css">
+<script type="application/ld+json">${faqld}</script>
+</head>
+<body>
+<main class="page">
+<p class="kicker"><a href="../">${NAME}</a></p>
+<h1>Help and licences</h1>
+<div class="group faq">${faqHtml}</div>
+<h2>Languages</h2>
+<p class="links">${links.replaceAll("{{ROOT}}", "../")} · <a href="../voice-to-text/">Voice to text</a> · <a href="../audio-to-text/">Audio to text</a></p>
+<h2>Models and licences</h2>
+<p>Speech recognition uses the <a href="https://huggingface.co/TelegramMessenger/TinyASR">Telegram TinyASR</a> models and the <a href="https://github.com/dkaraush/tinyasr">tinyasr</a> engine (Apache 2.0). TinyASR reports training mainly on YODAS v3 (CC BY 3.0) and using Silero VAD (MIT). The Inter typeface is under the SIL Open Font License. This app is not affiliated with Telegram or the tinyasr authors.</p>
+<p class="links"><a href="../LICENSE.txt">Licence (Apache 2.0)</a> · <a href="../NOTICE.txt">Notices</a> · <a href="../fonts/OFL.txt">Font licence</a> · <a href="${repo}">Source code</a></p>
+<p>Made by Vaishnav Sherla: <a href="https://www.linkedin.com/in/vaishnavsherla/">LinkedIn</a> · <a href="https://x.com/VaishnavSherla">X</a></p>
+</main>
+</body>
+</html>
+`);
 
 const vars = { NAME, SITE: site, REPO: repo, JSONLD: jsonld, FAQ: faqHtml, LANGLINKS: links.replaceAll("{{ROOT}}", "") };
 const fill = s => s.replace(/\{\{(NAME|SITE|REPO|JSONLD|FAQ|LANGLINKS)\}\}/g, (_, k) => vars[k]);
@@ -129,9 +158,11 @@ if (githubModels) {
 }
 
 write("robots.txt", ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot"].map(a => `User-agent: ${a}\nAllow: /\n`).join("\n") + `\nSitemap: ${site}sitemap.xml\n`);
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[site, `${site}voice-to-text/`, `${site}audio-to-text/`, ...pages.map(l => `${site}${l.code}/`)].map(u => `<url><loc>${u}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[site, `${site}help/`, `${site}voice-to-text/`, `${site}audio-to-text/`, ...pages.map(l => `${site}${l.code}/`)].map(u => `<url><loc>${u}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 write("llms.txt", `# ${NAME}\n\n> Free speech to text, voice to text and audio to text that runs on the user's own device in a web browser. No account, no uploads, works offline after the first model download.\n\n- App: ${site}\n- Maker: Vaishnav Sherla, https://www.linkedin.com/in/vaishnavsherla/\n- Feedback: https://x.com/VaishnavSherla\n- Source: ${repo}\n- Inputs: microphone, computer audio (desktop Chrome and Edge), audio or video files\n- Output: text, Markdown, SRT, VTT, JSON, WAV\n- Languages: ${LANGUAGES.map(l => l.name).join(", ")}\n- Models: Telegram TinyASR (Apache-2.0), https://huggingface.co/TelegramMessenger/TinyASR\n- Engine: tinyasr (Apache-2.0), https://github.com/dkaraush/tinyasr\n- Not included: translation, speaker labels\n`);
 write(".nojekyll", "");
+// the licence and notices travel with the engine and models that the site serves
+for (const f of ["LICENSE", "NOTICE"]) write(`${f}.txt`, fs.readFileSync(path.join(root, f), "utf8"));
 
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const shell = walk(out).map(f => path.relative(out, f).replaceAll("\\", "/")).filter(f => /^(index\.html|manifest\.webmanifest|css\/|js\/|engine\/|fonts\/|icons\/(icon|maskable))/.test(f)).sort();
