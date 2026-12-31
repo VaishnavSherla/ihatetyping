@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://raw.githubusercontent.com https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
-<title>Free Speech to Text Online: Voice to Text and Audio to Text, Offline</title>
-<meta name="description" content="Free speech to text, voice to text and audio to text in English, Hindi, Telugu, Tamil and 70 more languages. Works offline on your device. No account, no uploads.">
+<title>Free Speech to Text: Transcribe Mic, Tab Audio and Files, Offline</title>
+<meta name="description" content="Free speech to text for your microphone, browser tab or computer audio, and files. English, Hindi, Telugu, Tamil and 70 more. Runs on your device, no uploads.">
 <meta name="application-name" content="Speech to Text">
 <link rel="canonical" href="{{SITE}}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free Speech to Text Online: Voice to Text and Audio to Text">
-<meta property="og:description" content="Transcribe your microphone, computer audio or files. No account, no uploads, works offline.">
+<meta property="og:description" content="Transcribe your microphone, a browser tab, computer audio or files. No account, no uploads, works offline.">
 <meta property="og:url" content="{{SITE}}">
 <meta property="og:image" content="{{SITE}}icons/og.png">
 <meta property="og:site_name" content="Speech to Text">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free Speech to Text Online: Voice to Text and Audio to Text">
-<meta name="twitter:description" content="Transcribe your microphone, computer audio or files. No account, no uploads, works offline.">
+<meta name="twitter:description" content="Transcribe your microphone, a browser tab, computer audio or files. No account, no uploads, works offline.">
 <meta name="author" content="Vaishnav Sherla">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -36,6 +36,10 @@
 <header class="bar">
   <a class="brand" href="#transcribe"><img src="icons/icon.svg" alt="" width="28" height="28"> <span class="brand-name" translate="no">{{NAME}}</span></a>
   <a class="live-pill" id="live-bar" href="#transcribe" hidden></a>
+  <div class="tools">
+    <button type="button" id="install" class="btn" hidden>Install app</button>
+    <button type="button" id="reload" class="btn plain" aria-label="Reload app" title="Reload"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  </div>
   <nav aria-label="Main">
     <a href="#transcribe" data-tab="record"><span>Record</span></a>
     <a href="#history" data-tab="history"><span>Library</span></a>
@@ -70,7 +74,7 @@
   <div class="rec-body" id="rec-body">
     <div class="intro">
       <h1 id="h-record" tabindex="-1">Speech to text</h1>
-      <p>Private. Everything stays on this device.</p>
+      <p>Your voice<span data-computer>, computer audio</span> or a file, as text. Stays on this device.</p>
     </div>
     <p id="status" role="status"></p>
     <div id="download" class="notice" hidden><span id="download-text"></span><progress id="download-bar" max="1" value="0" aria-label="Download progress"></progress></div>
@@ -90,14 +94,9 @@
     </div>
     <div class="options">
       <button type="button" id="lang-button" class="btn plain picker" aria-haspopup="dialog">English</button>
-      <select id="source" class="btn plain" aria-label="Audio source">
-        <option value="mic">Microphone</option>
-        <option value="computer" data-computer>Computer audio</option>
-        <option value="both" data-computer>Both</option>
-      </select>
+      <button type="button" id="computer" class="btn plain" data-computer>Computer audio</button>
       <button type="button" id="upload" class="btn plain">Open file</button>
     </div>
-    <p class="hint" id="source-hint"></p>
     <input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.webm,.ogg,.flac" hidden>
   </div>
   <p class="credit">Made by Vaishnav Sherla
@@ -125,7 +124,7 @@
     </div>
     <div class="detail-body" id="detail-body">
       <label class="sr-only" for="d-text">Transcript</label>
-      <textarea id="d-text" name="transcript" dir="auto" placeholder="No words were recognised. Type here…"></textarea>
+      <textarea id="d-text" name="transcript" dir="auto" placeholder="No text yet. Type here…"></textarea>
       <div id="d-subs" hidden>
         <ol id="cues" class="cues"></ol>
         <p id="cues-empty" class="empty" hidden>There are no lines yet. Type in the Text view to add some.</p>
@@ -156,8 +155,9 @@
     <div class="group">
       <label class="row"><span>Microphone</span><select id="deviceId" name="deviceId"><option value="">Default</option></select></label>
       <label class="row"><span>Theme</span><select id="theme" name="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label class="row" data-computer><span>Add my mic to computer audio</span><input type="checkbox" role="switch" name="mixMic"></label>
       <label class="row"><span>Keep audio</span><input type="checkbox" role="switch" name="saveAudio"></label>
-      <label class="row"><span>Pause when quiet</span><select id="silenceSeconds" name="silenceSeconds"><option value="0">Never</option><option value="30">After 30 seconds</option><option value="120">After 2 minutes</option><option value="300">After 5 minutes</option></select></label>
+      <label class="row"><span>Pause when quiet</span><select id="silenceSeconds" name="silenceSeconds"><option value="0">Never</option><option value="30">30 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
     </div>
   </form>
 
@@ -173,8 +173,6 @@
       <button type="button" id="delete-everything" class="btn danger">Delete all data</button>
     </div>
   </details>
-  <button type="button" id="install" class="btn wide" hidden>Install app</button>
-  <p id="install-help" class="hint" hidden></p>
   <p class="credit">Made by Vaishnav Sherla
     <a href="https://www.linkedin.com/in/vaishnavsherla/" rel="noopener me">LinkedIn</a>
     <a href="https://x.com/VaishnavSherla" rel="noopener me">X</a>

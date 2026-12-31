@@ -16,7 +16,7 @@ function fill() {
     else {
       const value = String(state.settings[input.name]);
       // keep a value chosen in an earlier version
-      if (input.name === "silenceSeconds" && ![...input.options].some(o => o.value === value)) input.add(new Option(`After ${value} seconds`, value));
+      if (input.name === "silenceSeconds" && ![...input.options].some(o => o.value === value)) input.add(new Option(`${value} seconds`, value));
       input.value = value;
     }
   }

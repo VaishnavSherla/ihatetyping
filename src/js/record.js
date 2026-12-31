@@ -152,9 +152,11 @@ export const uiLanguage = () => {
 const engineOptions = () => ({ keep: +state.settings.keepModels, threads: state.settings.threads });
 
 // ---------- live recording ----------
-async function start(take) {
+async function start(take, from = take?.source) {
   if (job) return;
-  const source = $("source").value || "mic";
+  // computer audio is one tap; a resumed computer recording asks for it again
+  const computer = (from === "computer" || from === "both") && canCaptureComputer();
+  const source = !computer ? "mic" : state.settings.mixMic ? "both" : "computer";
   const chosen = take?.lang || uiLanguage();
   const fallback = (navigator.language || "en").slice(0, 2);
   const session = newSession(source, chosen === "auto" ? (byCode(fallback) ? fallback : "en") : chosen);
@@ -346,11 +348,12 @@ async function start(take) {
     job = null;
     setState("idle");
     status("");
+    if (take) location.hash = `history/${take.id}`;
   };
 
   clearTranscript();
   setState("starting");
-  status(source === "mic" ? "Allow the microphone if your browser asks." : "Choose what to share, and turn on “Share audio”.");
+  status(source === "mic" ? "Allow the microphone if your browser asks." : "Choose a tab or screen, and turn on “Share audio”.");
   try {
     const stopCapture = await startCapture({ source, deviceId: state.settings.deviceId, cleanup: state.settings.cleanup, onChunk, onEnded: () => stop("The audio source was closed.") });
     if (job !== L) return stopCapture(); // cancelled while the browser was asking
@@ -370,6 +373,7 @@ async function start(take) {
     job = null;
     setState("idle");
     status(err.message);
+    if (take) { location.hash = `history/${take.id}`; toast(err.message, null, 6000); }
   }
 }
 function stop(message) {
@@ -518,18 +522,7 @@ export function initRecord(storedModels) {
   addEventListener("drop", e => { if (hasFile(e)) { e.preventDefault(); $("drop").classList.remove("over"); transcribeFile(e.dataTransfer.files[0]); } });
   addEventListener("beforeunload", e => { if (job) e.preventDefault(); });
 
-  if (!canCaptureComputer()) {
-    document.querySelectorAll("[data-computer]").forEach(e => e.remove());
-    $("source").hidden = true;
-  } else {
-    const hint = () => {
-      const v = $("source").value;
-      $("source-hint").textContent = v === "mic" ? "" : `Turn on “Share audio” in the picker.${v === "both" ? " Headphones help." : ""}`;
-    };
-    $("source").value = state.settings.source;
-    if (!$("source").value) $("source").value = "mic";
-    $("source").onchange = () => { update({ source: $("source").value }); hint(); };
-    hint();
-  }
+  if (!canCaptureComputer()) document.querySelectorAll("[data-computer]").forEach(e => e.remove());
+  else $("computer").onclick = () => start(null, "computer");
   setState("idle");
 }

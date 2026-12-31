@@ -1,7 +1,7 @@
 const KEY = "speechtotext.settings";
 const OLD = ["offlinespeech.settings", "bollikh.settings"];
 export const DEFAULTS = {
-  language: "", source: "mic", deviceId: "", cleanup: false,
+  language: "", mixMic: false, deviceId: "", cleanup: false,
   silenceSeconds: 120, silenceAction: "pause",
   keepModels: (navigator.deviceMemory || 4) >= 8 ? 2 : 1, threads: "auto", lighter: false, saveAudio: true,
   theme: "system", textSize: "m",

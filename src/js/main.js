@@ -63,8 +63,6 @@ const installed = () => matchMedia("(display-mode: standalone)").matches || navi
 function showInstall() {
   const ios = /iPhone|iPad/.test(navigator.userAgent);
   $("install").hidden = installed() || !(installPrompt || ios);
-  $("install-help").hidden = installed() || !ios;
-  $("install-help").textContent = "To install: in Safari, open the Share menu and choose Add to Home Screen.";
 }
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
 $("install").onclick = async () => {
@@ -72,6 +70,15 @@ $("install").onclick = async () => {
   else toast("In Safari, open the Share menu and choose Add to Home Screen.", null, 8000);
 };
 showInstall();
+
+// an installed app has no browser toolbar, so it gets its own reload, which also picks up a new version
+$("reload").onclick = async () => {
+  if (activeId()) return toast("Stop recording first.");
+  $("reload").classList.add("spin");
+  await flushAll(); await commitDelete();
+  await navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {});
+  location.reload();
+};
 
 if (!window.WebAssembly || !window.AudioWorkletNode || !window.DecompressionStream) $("status").textContent = "This browser is too old to run the speech engine. Update it, or use a current Chrome, Edge, Firefox or Safari.";
 if ("serviceWorker" in navigator && window.isSecureContext) {

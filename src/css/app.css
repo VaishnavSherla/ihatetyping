@@ -128,7 +128,6 @@ body:not([data-rec=idle]) :is(#status,.transcript){animation:appear .35s var(--e
 @keyframes appear{from{opacity:0}}
 .setup{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .picker::after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg);opacity:.6}
-#source-hint{margin:0;text-align:center}#source-hint:empty{display:none}
 .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;width:100%}
 .side{display:flex;justify-content:flex-end;gap:8px}.side.end{justify-content:flex-start}
 .rec{width:76px;height:76px;padding:0;border-radius:50%;border:3px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;transition:transform .15s var(--ease)}
@@ -350,3 +349,11 @@ body:is([data-view=record],[data-view=history]) .library-foot{display:none}
 .library-head{padding-inline:24px 12px}
 .library input[type=search]{padding-inline:12px}
 @media (pointer:fine){.library-scroll{scrollbar-gutter:stable both-edges;padding-inline:2px}}
+/* install and reload, in the header */
+.tools{margin-left:auto;display:flex;align-items:center;gap:4px}
+.tools .btn{min-height:40px}
+.tools+nav{margin-left:8px}
+#reload{display:none;width:40px;padding:0;justify-content:center;align-items:center}
+@media (display-mode:standalone){#reload{display:inline-flex}}
+#reload.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}

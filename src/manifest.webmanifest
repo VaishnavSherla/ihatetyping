@@ -1,10 +1,16 @@
 {
   "name": "Speech to Text: free voice to text and audio to text",
   "short_name": "Speech to Text",
-  "description": "Free speech to text, voice to text and audio to text that stays on your device.",
+  "description": "Free speech to text for your microphone, computer audio and files. Stays on your device.",
+  "id": "./",
+  "lang": "en",
+  "categories": ["productivity", "utilities"],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "shortcuts": [
+    { "name": "Recordings", "url": "./#history" }
+  ],
   "background_color": "#08090a",
   "theme_color": "#08090a",
   "icons": [

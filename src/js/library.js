@@ -2,7 +2,7 @@
 import * as store from "./store.js";
 import * as T from "./text.js";
 import { activeId, isBusy } from "./record.js";
-import { $, el, on, emit, confirmAction, saveFile, backup, commitDelete, pendingDelete, forget } from "./ui.js";
+import { $, el, on, emit, confirmAction, saveFile, backup, commitDelete, pendingDelete, forget, hideToast } from "./ui.js";
 
 let selecting = false, shown = [], run = 0;
 const picked = new Set();
@@ -73,6 +73,11 @@ export async function showLibrary() {
   const all = (await store.list()).filter(s => s.id !== pendingDelete?.id);
   if (mine !== run) return;
   shown = all.filter(s => s.id !== activeId() && (!query || (s.title + " " + T.textOf(s)).toLocaleLowerCase().includes(query)));
+  // nothing left: drop out of select mode and forget the old search
+  if (!all.length) {
+    $("history-search").value = "";
+    if (selecting) return stopSelecting();
+  }
   const open = location.hash.split("/")[1];
   const focused = document.activeElement?.closest("#history-list [data-id]")?.dataset.id;
   const live = isBusy();
@@ -133,8 +138,9 @@ async function bulk(title, body, yes, action) {
   const rows = chosen();
   if (!rows.length || !await confirmAction(`${title} (${rows.length})?`, body, yes)) return;
   await commitDelete();
+  hideToast(); // an earlier Undo must not bring back what is being removed
   for (const s of rows) { forget(s.id); await action(s.id); }
-  picked.clear();
+  stopSelecting(); // the job is done, so leave select mode
   emit("sessions");
   emit("removed", rows.map(s => s.id));
 }

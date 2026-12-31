@@ -9,7 +9,8 @@ export async function startCapture({ source, deviceId, cleanup, onChunk, onEnded
   try {
     // computer audio first: the screen picker needs the click that started this
     if (source !== "mic") {
-      const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { suppressLocalAudioPlayback: false }, systemAudio: "include" });
+      const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { suppressLocalAudioPlayback: false }, systemAudio: "include" })
+        .catch(e => { throw e.name === "NotAllowedError" ? new Error("Nothing was shared.") : e; });
       streams.push(s);
       if (!s.getAudioTracks().length) throw new Error("No audio was shared. Start again and turn on “Share audio” in the picker.");
       s.getVideoTracks().forEach(t => { t.enabled = false; });

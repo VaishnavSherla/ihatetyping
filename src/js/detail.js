@@ -200,7 +200,7 @@ export function initDetail() {
   $("take").onclick = () => {
     audio().pause();
     flush(session.id);
-    startTake({ ...takeAt(), id: session.id, lang: session.lang, title: session.title, hasAudio: chunks.length > 0 });
+    startTake({ ...takeAt(), id: session.id, lang: session.lang, source: session.source, title: session.title, hasAudio: chunks.length > 0 });
   };
   const openCue = e => {
     const li = e.target.closest(".cue");

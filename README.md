@@ -2,7 +2,7 @@
 
 Free speech to text, voice to text and audio to text that runs on your own device.
 
-- Microphone, computer audio, or both (computer audio needs Chrome or Edge on a computer)
+- Microphone, or one tap for browser tab / computer audio (Chrome or Edge on a computer), with your mic added if you like
 - Audio and video files, including drag and drop
 - Indian languages first: English, Hindi, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Urdu, Odia, Assamese. Russian, Ukrainian and 60+ more are searchable
 - Works offline after a model downloads once. Installable as an app

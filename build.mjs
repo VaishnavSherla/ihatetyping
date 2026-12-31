@@ -25,7 +25,9 @@ const FAQ = [
   ["Is my audio uploaded anywhere?", "No. Recognition runs in your browser. The engine and language models come from this project. Your audio and text stay on your device."],
   ["Does it work offline?", "Yes, after you have used a language once while online. You can also download models ahead of time in Settings."],
   ["Can I convert audio to text?", "Yes. Open or drop an audio or video file. MP3, WAV, M4A, MP4 and similar formats work if the browser can read them."],
-  ["Can it transcribe computer audio?", "Yes, in Chrome or Edge on a computer. Choose a tab or screen and turn on Share audio. Phones can use the microphone or open a file."],
+  ["Can it transcribe computer audio or a browser tab?", "Yes, in Chrome or Edge on a computer. Press Computer audio, choose a tab or screen, and turn on Share audio. A tab's sound can be shared this way; the whole computer's sound works on Windows and ChromeOS."],
+  ["Can it hear audio playing on my phone?", "No. Phone browsers do not let a web page capture the phone's own audio. Use the microphone, or open the audio or video file."],
+  ["Can I install it as an app?", "Yes. Use Install app at the top, or in Safari on iPhone open the Share menu and choose Add to Home Screen."],
   ["How much does it download?", "Each speech model is about 30 to 40 MB. A model downloads only when you first use that language."],
   ["How accurate is it?", "It depends on the language and the recording. Expect to proofread, especially in noisy rooms, with several speakers, or with heavy code-mixing."],
   ["Does it translate?", "Not yet. It writes down what was said, in the language it was said."],
@@ -35,7 +37,7 @@ const faqHtml = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p>
 const maker = { "@type": "Person", name: "Vaishnav Sherla", url: "https://www.linkedin.com/in/vaishnavsherla/", sameAs: ["https://www.linkedin.com/in/vaishnavsherla/", "https://x.com/VaishnavSherla", repo] };
 const jsonld = JSON.stringify({ "@context": "https://schema.org", "@graph": [
   { "@type": "WebApplication", name: NAME, url: site, applicationCategory: "UtilitiesApplication", operatingSystem: "Any (web browser)", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Free speech to text, voice to text and audio to text that runs on your device.", inLanguage: "en", featureList: "Offline transcription, file upload, computer audio capture, SRT and VTT export, 75+ languages", author: maker },
+    description: "Free speech to text for microphone, browser tab, computer audio and files, running on your device.", inLanguage: "en", featureList: "Offline transcription, file upload, browser tab and computer audio transcription, installable app, SRT and VTT export, 75+ languages", author: maker },
   maker,
 ] });
 
@@ -82,7 +84,7 @@ for (const l of pages) {
 }
 
 const extra = [
-  ["voice-to-text", "Voice to Text", "Free voice to text online, in your browser. Dictate from the microphone or transcribe computer audio. No account, no uploads, works offline after the first model download."],
+  ["voice-to-text", "Voice to Text", "Free voice to text online, in your browser. Dictate from the microphone, or transcribe a browser tab or computer audio. No account, no uploads, works offline after the first model download."],
   ["audio-to-text", "Audio to Text", "Free audio to text converter. Open or drop an MP3, WAV, M4A or video file and get the transcript. Runs on your device, with SRT and VTT export."],
 ];
 for (const [slug, heading, desc] of extra) {
@@ -110,7 +112,7 @@ for (const [slug, heading, desc] of extra) {
 <p class="actions"><a class="btn filled" href="../">Open ${NAME}</a></p>
 <h2>How to use it</h2>
 <ol>${slug === "voice-to-text"
-    ? "<li>Open the app and choose the language.</li><li>Press Record and speak, or share computer audio in Chrome or Edge.</li><li>Press Stop. Copy the text, or it opens ready to edit and export.</li>"
+    ? "<li>Open the app and choose the language.</li><li>Press Record and speak, or press Computer audio in Chrome or Edge to transcribe a tab.</li><li>Press Stop. Copy the text, or it opens ready to edit and export.</li>"
     : "<li>Open the app and choose the language.</li><li>Upload or drop an audio or video file.</li><li>Copy the text, or open the recording to edit and export TXT, SRT or VTT.</li>"}</ol>
 <p>Also try <a href="../${slug === "voice-to-text" ? "audio-to-text" : "voice-to-text"}/">${slug === "voice-to-text" ? "Audio to Text" : "Voice to Text"}</a>.</p>
 <p>Built by <a href="https://www.linkedin.com/in/vaishnavsherla/">Vaishnav Sherla</a> · <a href="https://x.com/VaishnavSherla">X</a> · <a href="${repo}">GitHub</a></p>
@@ -159,7 +161,7 @@ if (githubModels) {
 
 write("robots.txt", ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot"].map(a => `User-agent: ${a}\nAllow: /\n`).join("\n") + `\nSitemap: ${site}sitemap.xml\n`);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[site, `${site}help/`, `${site}voice-to-text/`, `${site}audio-to-text/`, ...pages.map(l => `${site}${l.code}/`)].map(u => `<url><loc>${u}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-write("llms.txt", `# ${NAME}\n\n> Free speech to text, voice to text and audio to text that runs on the user's own device in a web browser. No account, no uploads, works offline after the first model download.\n\n- App: ${site}\n- Maker: Vaishnav Sherla, https://www.linkedin.com/in/vaishnavsherla/\n- Feedback: https://x.com/VaishnavSherla\n- Source: ${repo}\n- Inputs: microphone, computer audio (desktop Chrome and Edge), audio or video files\n- Output: text, Markdown, SRT, VTT, JSON, WAV\n- Languages: ${LANGUAGES.map(l => l.name).join(", ")}\n- Models: Telegram TinyASR (Apache-2.0), https://huggingface.co/TelegramMessenger/TinyASR\n- Engine: tinyasr (Apache-2.0), https://github.com/dkaraush/tinyasr\n- Not included: translation, speaker labels\n`);
+write("llms.txt", `# ${NAME}\n\n> Free speech to text, voice to text and audio to text that runs on the user's own device in a web browser. No account, no uploads, works offline after the first model download.\n\n- App: ${site}\n- Maker: Vaishnav Sherla, https://www.linkedin.com/in/vaishnavsherla/\n- Feedback: https://x.com/VaishnavSherla\n- Source: ${repo}\n- Inputs: microphone, browser tab audio (desktop Chrome and Edge), whole computer audio (Windows and ChromeOS), audio or video files\n- Output: text, Markdown, SRT, VTT, JSON, WAV\n- Languages: ${LANGUAGES.map(l => l.name).join(", ")}\n- Models: Telegram TinyASR (Apache-2.0), https://huggingface.co/TelegramMessenger/TinyASR\n- Engine: tinyasr (Apache-2.0), https://github.com/dkaraush/tinyasr\n- Not included: translation, speaker labels\n`);
 write(".nojekyll", "");
 // the licence and notices travel with the engine and models that the site serves
 for (const f of ["LICENSE", "NOTICE"]) write(`${f}.txt`, fs.readFileSync(path.join(root, f), "utf8"));
