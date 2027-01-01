@@ -58,13 +58,14 @@
     <button type="button" id="select-all" class="btn">Select all</button>
     <span id="picked-count" class="weak" aria-live="polite"></span>
     <button type="button" id="bulk-folder" class="btn">Folder</button>
-    <button type="button" id="bulk-export" class="btn">Back up</button>
+    <button type="button" id="bulk-export" class="btn">Export</button>
     <button type="button" id="bulk-audio" class="btn">Remove audio</button>
     <button type="button" id="bulk-delete" class="btn danger">Delete</button>
   </div>
   <div class="library-scroll" id="library-scroll">
     <div id="history-skeleton" class="skeleton rows-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
     <ul id="history-list" class="list"></ul>
+    <div id="drop-bar" hidden><span data-drop="new">New folder</span><span data-drop="out" id="drop-out">No folder</span></div>
     <p id="history-empty" class="empty" hidden></p>
   </div>
   <div class="library-foot"><a class="btn filled wide" id="new-rec" href="#transcribe">New recording</a></div>
@@ -181,6 +182,7 @@
   <p class="credit">Made by Vaishnav Sherla
     <a href="https://www.linkedin.com/in/vaishnavsherla/" rel="noopener me">LinkedIn</a>
     <a href="https://x.com/VaishnavSherla" rel="noopener me">X</a>
+    <a href="privacy/">Privacy</a>
     <a href="help/">Help and licences</a></p>
   </div>
 </section>
@@ -199,13 +201,21 @@
 <dialog id="export-dialog" class="sheet" aria-labelledby="h-export">
   <div class="sheet-head"><h2 id="h-export">Export</h2><button type="button" class="btn plain" id="export-close">Done</button></div>
   <div class="export-list">
+    <button type="button" data-export="wav" id="d-wav"><b>Audio recording (WAV)</b><small>The sound itself</small></button>
     <button type="button" data-export="srt"><b>Subtitles (SRT)</b><small>YouTube, VLC, Premiere and most editors</small></button>
     <button type="button" data-export="vtt"><b>Web subtitles (VTT)</b><small>For HTML video players</small></button>
     <button type="button" data-export="txt"><b>Plain text (TXT)</b><small>Just the words</small></button>
     <button type="button" data-export="md"><b>Markdown (MD)</b><small>Title, date and text</small></button>
     <button type="button" data-export="json"><b>Data (JSON)</b><small>Everything, with timings</small></button>
-    <button type="button" data-export="wav" id="d-wav"><b>Audio (WAV)</b><small>The recorded sound</small></button>
     <button type="button" id="d-unaudio" class="danger"><b>Remove audio</b><small>Keeps the text and frees space</small></button>
+  </div>
+</dialog>
+<dialog id="bulk-export-dialog" class="sheet" aria-labelledby="h-bulk-export">
+  <div class="sheet-head"><h2 id="h-bulk-export">Export selected</h2><button type="button" class="btn plain" id="bulk-export-close">Done</button></div>
+  <div class="export-list">
+    <button type="button" data-bulk="wav"><b>Audio files (WAV)</b><small>One file for each recording</small></button>
+    <button type="button" data-bulk="txt"><b>Transcripts (TXT)</b><small>All the words in one file</small></button>
+    <button type="button" data-bulk="json"><b>Backup (JSON)</b><small>Text and timings, to restore later</small></button>
   </div>
 </dialog>
 <dialog id="folder-dialog" class="sheet" aria-labelledby="h-folder">

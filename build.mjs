@@ -10,6 +10,7 @@ import { FILES } from "./src/js/manifest.js";
 const NAME = "iHateTyping";
 // Paste your own IDs between the quotes. Left empty, nothing is added to the site.
 const GA_ID = process.env.GA_ID || ""; // Google Analytics 4 measurement ID, "G-XXXXXXXXXX"
+const GOATCOUNTER = process.env.GOATCOUNTER || ""; // GoatCounter site code (the "xyz" in xyz.goatcounter.com): no cookies
 const SEARCH_CONSOLE = process.env.SEARCH_CONSOLE || ""; // Search Console "HTML tag" verification code
 const arg = n => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : ""; };
 const gh = process.env.GITHUB_REPOSITORY?.split("/");
@@ -26,7 +27,7 @@ const write = (f, s) => { const dest = path.join(out, f); fs.mkdirSync(path.dirn
 const FAQ = [
   ["Can I edit the text and export subtitles?", "Yes. Open a recording, edit it as text or line by line with start and end times, then export SRT or VTT."],
   ["Is my audio uploaded anywhere?", "No. Recognition runs in your browser. The engine and language models come from this project. Your audio and text stay on your device."],
-  ...(GA_ID ? [["Does this site track visitors?", "It uses Google Analytics to count visits, which sets cookies and sends Google details such as the page, browser and rough location. Your audio, transcripts, titles and folder names are never sent."]] : []),
+  ["Does this site track visitors?", GOATCOUNTER || GA_ID ? "It counts visits and which features get used. Your audio, transcripts, titles and folder names are never sent. The Privacy page has the details." : "No. There is no visit counting on this site."],
   ["Does it work offline?", "Yes, after you have used a language once while online. You can also download models ahead of time in Settings."],
   ["Can I convert audio to text?", "Yes. Open or drop an audio or video file. MP3, WAV, M4A, MP4 and similar formats work if the browser can read them."],
   ["Can it transcribe computer audio or a browser tab?", "Yes, in Chrome or Edge on a computer. Press Computer audio, choose a tab or screen, and turn on Share audio. A tab's sound can be shared this way; the whole computer's sound works on Windows and ChromeOS."],
@@ -170,31 +171,73 @@ if (githubModels) {
 }
 
 write("robots.txt", ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot"].map(a => `User-agent: ${a}\nAllow: /\n`).join("\n") + `\nSitemap: ${site}sitemap.xml\n`);
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[site, `${site}help/`, ...extra.map(([slug]) => `${site}${slug}/`), ...pages.map(l => `${site}${l.code}/`)].map(u => `<url><loc>${u}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[site, `${site}help/`, `${site}privacy/`, ...extra.map(([slug]) => `${site}${slug}/`), ...pages.map(l => `${site}${l.code}/`)].map(u => `<url><loc>${u}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 write("llms.txt", `# ${NAME}\n\n> Free speech to text, voice to text and audio to text that runs on the user's own device in a web browser. No account, no uploads, works offline after the first model download.\n\n- App: ${site}\n- Maker: Vaishnav Sherla, https://www.linkedin.com/in/vaishnavsherla/\n- Feedback: https://x.com/VaishnavSherla\n- Source: ${repo}\n- Inputs: microphone, browser tab audio (desktop Chrome and Edge), whole computer audio (Windows and ChromeOS), audio or video files\n- Output: text, Markdown, SRT, VTT, JSON, WAV\n- Languages: ${LANGUAGES.map(l => l.name).join(", ")}\n- Models: Telegram TinyASR (Apache-2.0), https://huggingface.co/TelegramMessenger/TinyASR\n- Engine: tinyasr (Apache-2.0), https://github.com/dkaraush/tinyasr\n- Not included: translation, speaker labels\n`);
 write(".nojekyll", "");
+
+const COUNTING = GOATCOUNTER
+  ? `<p>This site uses <a href="https://www.goatcounter.com/privacy">GoatCounter</a> to count visits and which features get used, such as recording, opening a file or exporting subtitles, and the recording language.</p>
+<p>It receives the page or feature name, the site you came from, your browser and system, screen size, language and approximate country. It sets no cookies and does not store your IP address.</p>`
+  : GA_ID
+    ? `<p>This site uses Google Analytics to count visits and which features get used. Google Analytics sets cookies and receives details such as the page, your browser and approximate location. <a href="https://policies.google.com/privacy">Google's privacy policy</a> applies.</p>`
+    : `<p>This site does not count visits or track what you do.</p>`;
+write("privacy/index.html", `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | ${NAME}</title>
+<meta name="description" content="What ${NAME} keeps on your device and what, if anything, leaves it.">
+<link rel="canonical" href="${site}privacy/">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+<main class="page">
+<p class="kicker"><a href="../">${NAME}</a></p>
+<h1>Privacy</h1>
+<h2>Your recordings</h2>
+<p>Speech is turned into text on your device. Audio, transcripts, titles and folder names are never uploaded. They are stored in this browser, and you can delete them all in Settings under Storage and backup.</p>
+<h2>Visits and features</h2>
+${COUNTING}
+<h2>Downloads</h2>
+<p>The site is hosted on GitHub Pages, and speech models are downloaded from GitHub or Hugging Face. Like any web server, they see your IP address when your browser asks for a file.</p>
+<h2>Questions</h2>
+<p>Ask Vaishnav Sherla on <a href="https://www.linkedin.com/in/vaishnavsherla/">LinkedIn</a> or <a href="https://x.com/VaishnavSherla">X</a>.</p>
+</main>
+</body>
+</html>
+`);
 
 // visit counting and search verification, added to every page only when an ID is set
 const htmlPages = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? htmlPages(path.join(d, e.name)) : e.name.endsWith(".html") ? [path.join(d, e.name)] : []);
 if (SEARCH_CONSOLE) write("index.html", fs.readFileSync(path.join(out, "index.html"), "utf8").replace("</head>", `<meta name="google-site-verification" content="${SEARCH_CONSOLE}">\n</head>`));
-if (GA_ID) {
-  if (!/^G-[A-Z0-9]+$/.test(GA_ID)) throw new Error("GA_ID should look like G-XXXXXXXXXX");
-  write("js/analytics.js", `// Counts page visits only. No audio, text, titles or recording ids are sent.
-if (location.hostname === ${JSON.stringify(new URL(site).hostname)}) {
-  window.dataLayer = window.dataLayer || [];
+if (GOATCOUNTER && !/^[a-z0-9-]+$/.test(GOATCOUNTER)) throw new Error("GOATCOUNTER is just the site code, such as ihatetyping");
+if (GA_ID && !/^G-[A-Z0-9]+$/.test(GA_ID)) throw new Error("GA_ID should look like G-XXXXXXXXXX");
+if (GOATCOUNTER || GA_ID) {
+  // GoatCounter wins if both are set. Events are fixed feature names only.
+  const goat = `  const send = (p, more) => fetch("https://${GOATCOUNTER}.goatcounter.com/count?" + new URLSearchParams({ p, rnd: Math.random().toString(36).slice(2), ...more }), { mode: "no-cors", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => {});
+  send(location.pathname, { t: document.title.split(" | ")[0], r: document.referrer, q: location.search, s: [screen.width, screen.height, devicePixelRatio].join() });
+  window.countFeature = name => send(name, { e: "true" });`;
+  const google = `  window.dataLayer = window.dataLayer || [];
   function gtag() { dataLayer.push(arguments); }
-  const page = location.origin + location.pathname; // without the #recording part
   gtag("js", new Date());
-  gtag("set", { page_location: page, page_title: "iHateTyping" });
+  gtag("set", { page_location: location.origin + location.pathname, page_title: "iHateTyping" }); // without the #recording part
   gtag("config", ${JSON.stringify(GA_ID)}, { allow_google_signals: false, allow_ad_personalization_signals: false });
-  document.head.append(Object.assign(document.createElement("script"), { async: true, src: "https://www.googletagmanager.com/gtag/js?id=${GA_ID}" }));
+  window.countFeature = name => gtag("event", name.replaceAll("-", "_"));
+  document.head.append(Object.assign(document.createElement("script"), { async: true, src: "https://www.googletagmanager.com/gtag/js?id=${GA_ID}" }));`;
+  write("js/analytics.js", `// Counts visits and feature use. No audio, text, titles or recording ids are sent.
+if (location.hostname === ${JSON.stringify(new URL(site).hostname)}) {
+${GOATCOUNTER ? goat : google}
 }
 `);
   for (const file of htmlPages(out)) {
     const up = "../".repeat(path.relative(out, file).split(path.sep).length - 1);
     let html = fs.readFileSync(file, "utf8").replace("</head>", `<script type="module" src="${up}js/analytics.js"></script>\n</head>`);
-    html = html.replace(/script-src ([^;"]*)/, "script-src $1 https://www.googletagmanager.com")
-      .replace(/connect-src ([^;"]*)/, "connect-src $1 https://*.google-analytics.com https://*.googletagmanager.com");
+    html = GOATCOUNTER
+      ? html.replace(/connect-src ([^;"]*)/, `connect-src $1 https://${GOATCOUNTER}.goatcounter.com`)
+      : html.replace(/script-src ([^;"]*)/, "script-src $1 https://www.googletagmanager.com")
+        .replace(/connect-src ([^;"]*)/, "connect-src $1 https://*.google-analytics.com https://*.googletagmanager.com");
     fs.writeFileSync(file, html);
   }
 }

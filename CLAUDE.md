@@ -24,7 +24,7 @@ A personal project by Vaishnav Sherla, not a SaaS or a product. Read this before
 
 ## Tech
 - Plain HTML, CSS and JavaScript. A library is fine if it is worth it, but keep it fast and good for SEO.
-- Must deploy on GitHub Pages. Runs on the device: no server or account. Visit counting (Google Analytics) must never see audio, text, titles or folder names.
+- Must deploy on GitHub Pages. Runs on the device: no server or account. Usage counting (GoatCounter preferred: no cookies; fixed feature names only, see src/js/track.js; keep the privacy page true) must never see audio, text, titles or folder names.
 - Keep LinkedIn and X visible so anyone can reach me. FAQ and licences stay out of the way.
 - Say what it can do in the page titles and descriptions, and never claim what a browser cannot do.
 

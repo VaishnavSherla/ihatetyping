@@ -1,6 +1,7 @@
 // One recording: rename, edit as text or as subtitles, play back, export.
 import * as store from "./store.js";
 import * as T from "./text.js";
+import { track } from "./track.js";
 import { cuesOf, retime, splitCue, mergeCues, parseTime } from "./edit.js";
 import { folderPaths } from "./folders.js";
 import { playbackWave } from "./wave.js";
@@ -176,7 +177,7 @@ export function initDetail() {
   $("cues").addEventListener("input", cueInput);
   $("cues").addEventListener("change", cueTime);
 
-  $("d-copy").onclick = () => copy(T.textOf(session), $("d-copy"));
+  $("d-copy").onclick = () => (track("copy"), copy(T.textOf(session), $("d-copy")));
   $("d-export").onclick = () => $("export-dialog").showModal();
   $("export-close").onclick = () => $("export-dialog").close();
   document.querySelectorAll("[data-export]").forEach(b => b.onclick = async () => {
@@ -189,6 +190,7 @@ export function initDetail() {
     if (kind === "json") saveFile(name, JSON.stringify(s, null, 2), "application/json");
     if (kind === "wav") saveFile(name, T.wav(chunks));
     $("export-dialog").close();
+    track(`export-${kind}`);
     toast(`Saved ${name}`);
   });
   $("d-unaudio").onclick = async () => {
@@ -220,6 +222,7 @@ export function initDetail() {
     $("d-folder-name").textContent = folder || "Folder";
     autosave(session);
     await flush(id);
+    track("move-to-folder");
     toast(folder ? `Moved to ${folder}` : "Moved out of its folder");
   };
   $("d-delete").onclick = async () => {

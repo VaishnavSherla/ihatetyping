@@ -4,6 +4,7 @@ import * as store from "./store.js";
 import { startCapture, canCaptureComputer } from "./capture.js";
 import { LANGUAGES, SUGGESTED, byCode, modelFile, fromDetector, search } from "./languages.js";
 import * as T from "./text.js";
+import { track } from "./track.js";
 import { cuesOf, spliceCues, spliceAudio } from "./edit.js";
 import { liveWave } from "./wave.js";
 import { $, el, mb, state, update, on, emit, toast, langLabel, autosave, flush, flushAll, forget, storageFull } from "./ui.js";
@@ -14,7 +15,12 @@ export const activeId = () => job?.session.id;
 export const isBusy = () => !!job;
 let wave;
 
-const status = text => { $("status").textContent = text; };
+let fade;
+const status = (text, ms) => {
+  clearTimeout(fade);
+  $("status").textContent = text;
+  if (ms) fade = setTimeout(() => { if ($("status").textContent === text) $("status").textContent = ""; }, ms); // old errors clear themselves
+};
 
 export const engine = new Engine({
   onEvents: (events, samples, newBlock) => job?.receive?.(events, samples, newBlock),
@@ -335,11 +341,11 @@ async function start(take, from = take?.source) {
         if (session.duration >= 1) {
           try { if (await applyTake(take, session)) return; }
           catch (e) { console.warn(e); storageFull(); }
-        } else { forget(session.id); await store.remove(session.id); clearTranscript(); status("Nothing was recorded."); return void (location.hash = `history/${take.id}`); }
+        } else { forget(session.id); await store.remove(session.id); clearTranscript(); status("Nothing was recorded.", 6000); return void (location.hash = `history/${take.id}`); }
         session.title = ""; // the recording is gone or could not be changed: keep the take on its own
       }
       if (hasWords(session) || session.duration > 3) await finishSession(session, hasWords(session) ? message : "No words were recognised. Check the language.");
-      else { forget(session.id); await store.remove(session.id); emit("sessions"); clearTranscript(); status(message || "Nothing was recorded."); }
+      else { forget(session.id); await store.remove(session.id); emit("sessions"); clearTranscript(); status(message || "Nothing was recorded.", 6000); }
     });
   };
   L.fail = () => L.end(null, true);
@@ -364,6 +370,8 @@ async function start(take, from = take?.source) {
     await begin();
     if (job !== L) return void engine.stop().catch(() => {});
     setState("recording");
+    track(take ? "record-again" : source === "mic" ? "record-mic" : "record-computer");
+    track(`language-${uiLanguage()}`);
     navigator.storage?.persist?.().catch(() => {}); // ask the browser not to evict the models
     navigator.wakeLock?.request("screen").then(w => { if (job === L && !L.ending) L.wake = w; else w.release(); }).catch(() => {});
     emit("microphone");
@@ -372,7 +380,7 @@ async function start(take, from = take?.source) {
     release();
     job = null;
     setState("idle");
-    status(err.message);
+    status(err.message, 8000);
     if (take) { location.hash = `history/${take.id}`; toast(err.message, null, 6000); }
   }
 }
@@ -396,6 +404,7 @@ export async function transcribeFile(file) {
   if (job) return toast("Finish the current transcription first.");
   if (document.body.dataset.view !== "record") location.hash = "transcribe";
   if (file.size > MAX_FILE) return status(`That file is ${mb(file.size)}. The limit is ${mb(MAX_FILE)}. Extract the audio or split it, then try again.`);
+  track("file-open");
   const chosen = uiLanguage();
   const session = newSession("file", chosen === "auto" ? "en" : chosen);
   session.title = file.name;
@@ -411,7 +420,7 @@ export async function transcribeFile(file) {
     engine.release("cancelled");
     setState("idle");
     clearTranscript();
-    status("File cancelled.");
+    status("File cancelled.", 4000);
     forget(session.id);
     await store.remove(session.id);
     emit("sessions");
@@ -450,7 +459,7 @@ export async function transcribeFile(file) {
     job = null;
     setState("idle");
     if (hasWords(session)) await finishSession(session, "Transcription stopped early. The words so far were saved.");
-    else { status(err.message); await store.remove(session.id); }
+    else { status(err.message, 8000); await store.remove(session.id); }
   }
 }
 

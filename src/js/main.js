@@ -1,11 +1,12 @@
 // Start-up and navigation. Each screen lives in its own module.
+import { track } from "./track.js";
 import { stored } from "./downloads.js";
 import { byCode } from "./languages.js";
 import { initRecord, updatePill, activeId } from "./record.js";
 import { initLibrary, showLibrary, stopSelecting } from "./library.js";
 import { initDetail, openDetail, closeDetail } from "./detail.js";
 import { initSettings, showSettings } from "./preferences.js";
-import { $, state, update, applyLook, toast, runUndo, flushAll, commitDelete } from "./ui.js";
+import { $, state, update, applyLook, toast, hideToast, runUndo, flushAll, commitDelete } from "./ui.js";
 
 const homeTitle = document.title;
 // a reload must open at the top, not where the page had been nudged to
@@ -53,6 +54,8 @@ initLibrary();
 initDetail();
 initSettings();
 $("undo").onclick = runUndo;
+$("toast").addEventListener("click", e => { if (!e.target.closest("#undo")) hideToast(); }); // tap a note to dismiss it
+addEventListener("appinstalled", () => track("app-installed"));
 addEventListener("hashchange", route);
 document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); $("main").focus(); });
 // edits still waiting to be written are saved when the page is hidden or closed
@@ -70,7 +73,7 @@ function showInstall() {
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
 $("install").onclick = async () => {
   if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; showInstall(); }
-  else toast("Open the Share menu and choose Add to Home Screen.", null, 8000);
+  else toast("Tap Share, then Add to Home Screen.", null, 4500);
 };
 showInstall();
 

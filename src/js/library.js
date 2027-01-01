@@ -3,7 +3,9 @@ import * as store from "./store.js";
 import * as T from "./text.js";
 import { tree, folderPaths } from "./folders.js";
 import { activeId, isBusy } from "./record.js";
-import { $, el, on, emit, confirmAction, saveFile, backup, commitDelete, pendingDelete, forget, hideToast, flushAll, pickFolder, toast } from "./ui.js";
+import { initDragMove } from "./drag.js";
+import { track } from "./track.js";
+import { $, el, on, emit, confirmAction, saveFile, backup, commitDelete, pendingDelete, forget, hideToast, flushAll, pickFolder, toast, fileName } from "./ui.js";
 
 let selecting = false, shown = [], run = 0;
 const picked = new Set();
@@ -121,6 +123,7 @@ export async function showLibrary() {
     const box = el("details", { className: "folder", open: !closed.has(node.path) || open && node.items.some(s => s.id === open) },
       el("summary", {}, el("span", { textContent: name, dir: "auto" }), el("small", { textContent: node.count })),
       el("ul", { className: "list" }, ...level(node)));
+    box.dataset.path = node.path;
     box.ontoggle = () => box.open ? closed.delete(node.path) : closed.add(node.path);
     return el("li", {}, box);
   };
@@ -163,8 +166,54 @@ async function bulk(title, body, yes, action) {
   emit("removed", rows.map(s => s.id));
 }
 
+/** Puts recordings in a folder ("" takes them out) and returns where each one was. */
+async function move(ids, folder) {
+  await flushAll(); await commitDelete();
+  hideToast();
+  const before = [];
+  for (const id of ids) {
+    const s = await store.load(id);
+    if (!s) continue;
+    before.push([id, s.folder || ""]);
+    await store.save({ ...s, folder });
+  }
+  emit("sessions");
+  emit("removed", ids); // an open recording reloads with its new folder
+  track("move-to-folder");
+  return before;
+}
+const putBack = async before => {
+  for (const [id, folder] of before) await move([id], folder);
+};
+async function dropped(id, folder) {
+  if (folder === null) folder = await pickFolder("", folderPaths(await store.list()));
+  if (folder === null) return;
+  const before = await move([id], folder);
+  toast(folder ? `Moved to ${folder}` : "Moved out of its folder", () => putBack(before));
+}
+/** Audio, text or a full backup of the selected recordings. */
+async function exportPicked(kind) {
+  const rows = chosen();
+  $("bulk-export-dialog").close();
+  if (!rows.length) return;
+  await flushAll();
+  track(`bulk-export-${kind}`);
+  if (kind === "json") return saveFile("ihatetyping-backup-selected.json", backup(rows), "application/json");
+  if (kind === "txt") return saveFile("ihatetyping-transcripts.txt", rows.map(s => `${s.title || "Untitled recording"}\n\n${T.textOf(s)}`).join("\n\n---\n\n"), "text/plain");
+  let saved = 0;
+  for (const s of rows) {
+    const chunks = await store.audio(s.id);
+    if (!chunks.length) continue;
+    saveFile(`${fileName(s)}.wav`, T.wav(chunks));
+    saved++;
+    await new Promise(r => setTimeout(r, 400)); // browsers drop downloads that start all at once
+  }
+  toast(saved ? `Saved ${saved} audio file${saved === 1 ? "" : "s"}` : "None of these have saved audio.");
+}
+
 export function initLibrary() {
   initDragSelect();
+  initDragMove({ canDrag: id => !selecting && !$("history-search").value.trim() && id !== activeId(), drop: dropped });
   $("select").onclick = () => {
     if (selecting) return stopSelecting();
     selecting = true; $("select").textContent = "Done"; $("select").ariaPressed = "true";
@@ -177,22 +226,17 @@ export function initLibrary() {
   };
   $("bulk-delete").onclick = () => bulk("Delete recordings", "Text and audio are removed. This cannot be undone.", "Delete", store.remove);
   $("bulk-audio").onclick = () => bulk("Remove audio", "The text stays. This cannot be undone.", "Remove audio", store.removeAudio);
-  $("bulk-export").onclick = () => saveFile("ihatetyping-backup-selected.json", backup(chosen()), "application/json");
+  $("bulk-export").onclick = () => $("bulk-export-dialog").showModal();
+  $("bulk-export-close").onclick = () => $("bulk-export-dialog").close();
+  document.querySelectorAll("[data-bulk]").forEach(b => b.onclick = () => exportPicked(b.dataset.bulk));
   $("bulk-folder").onclick = async () => {
     const rows = chosen();
     if (!rows.length) return;
     const folder = await pickFolder("", folderPaths(await store.list()));
     if (folder === null) return;
-    await flushAll(); await commitDelete();
-    hideToast();
-    for (const { id } of rows) {
-      const s = await store.load(id);
-      if (s) await store.save({ ...s, folder });
-    }
+    const before = await move(rows.map(r => r.id), folder);
     stopSelecting();
-    emit("sessions");
-    emit("removed", rows.map(s => s.id)); // an open recording reloads with its new folder
-    toast(folder ? `Moved ${rows.length} to ${folder}` : `Moved ${rows.length} out of folders`);
+    toast(folder ? `Moved ${rows.length} to ${folder}` : `Moved ${rows.length} out of folders`, () => putBack(before));
   };
   let timer;
   $("history-search").oninput = () => { clearTimeout(timer); timer = setTimeout(showLibrary, 120); };

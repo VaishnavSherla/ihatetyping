@@ -381,3 +381,14 @@ html:not(:has(main.page)){overflow:hidden;overscroll-behavior:none}
 #d-folder-name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* nothing saved yet: no empty sidebar beside the recorder */
 @media (min-width:900px){body.no-saved .library{display:none}body.no-saved .shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "main"}}
+/* drag a recording onto a folder */
+#history-list .item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.item.lifted{opacity:.4}
+body.moving{cursor:grabbing;-webkit-user-select:none;user-select:none}
+body.moving .item{pointer-events:auto;cursor:grabbing}
+.folder.target>summary,#drop-bar .target{background:var(--fill);box-shadow:inset 0 0 0 2px var(--accent)}
+#drop-bar{position:sticky;bottom:8px;display:flex;gap:8px;padding:8px;margin-top:8px;border-radius:16px;background:var(--card)}
+#drop-bar[hidden],#drop-bar [hidden]{display:none}
+#drop-bar span{flex:1;display:grid;place-items:center;min-height:48px;border-radius:10px;border:1px dashed var(--line);font-weight:600;font-size:.9rem}
+.ghost{position:fixed;left:0;top:0;z-index:60;max-width:220px;padding:8px 14px;border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgb(0 0 0/.22);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#toast{cursor:pointer}
