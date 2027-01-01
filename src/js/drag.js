@@ -37,6 +37,7 @@ export function initDragMove({ canDrag, drop }) {
     press.ghost.textContent = press.row.querySelector(".name").textContent;
     document.body.append(press.ghost);
     press.row.classList.add("lifted");
+    press.row.blur(); // or the moved row comes back wearing a focus ring
     $("drop-out").hidden = !press.from;
     bar.hidden = false;
     document.body.classList.add("moving");

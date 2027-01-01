@@ -76,7 +76,7 @@
   <div class="rec-body" id="rec-body">
     <div class="intro">
       <h1 id="h-record" tabindex="-1">Speech to text</h1>
-      <p>Your voice<span data-computer>, tab audio</span> or a file. Nothing leaves this device.</p>
+      <p>Your voice<span data-computer>, tab audio</span> or a file. Your audio stays on this device.</p>
     </div>
     <p id="status" role="status"></p>
     <div id="download" class="notice" hidden><span id="download-text"></span><progress id="download-bar" max="1" value="0" aria-label="Download progress"></progress></div>
@@ -182,6 +182,7 @@
   <p class="credit">Made by Vaishnav Sherla
     <a href="https://www.linkedin.com/in/vaishnavsherla/" rel="noopener me">LinkedIn</a>
     <a href="https://x.com/VaishnavSherla" rel="noopener me">X</a>
+    <a href="{{REPO}}/issues/new" id="feedback" target="_blank" rel="noopener">Send feedback</a>
     <a href="privacy/">Privacy</a>
     <a href="help/">Help and licences</a></p>
   </div>
@@ -231,6 +232,6 @@
   <h2 id="confirm-title"></h2><p id="confirm-body"></p>
   <form method="dialog" class="actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn filled" id="confirm-yes"></button></form>
 </dialog>
-<div id="toast" role="status"><span id="toast-text"></span><button type="button" id="undo" class="btn plain" hidden>Undo</button></div>
+<div id="toast" role="status"><span id="toast-text"></span><button type="button" id="undo" class="btn plain" hidden>Undo</button><button type="button" id="toast-close" class="btn plain" aria-label="Dismiss">✕</button></div>
 </body>
 </html>

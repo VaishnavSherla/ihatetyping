@@ -11,14 +11,14 @@ Free speech to text, voice to text and audio to text that runs on your own devic
 - Folders (for example Work/Meetings) to organise recordings
 - No server or account. Optional visit counting: set `GOATCOUNTER` (no cookies) or `GA_ID` in `build.mjs`; it never sees audio or text
 
-If it is useful to you, please star the repository: [github.com/VaishnavSherla/speech-to-text](https://github.com/VaishnavSherla/speech-to-text).
+If it is useful to you, please star the repository: [github.com/VaishnavSherla/ihatetyping](https://github.com/VaishnavSherla/ihatetyping).
 
-The published site is [vaishnavsherla.github.io/speech-to-text](https://vaishnavsherla.github.io/speech-to-text/).
+The published site is [vaishnavsherla.github.io/ihatetyping](https://vaishnavsherla.github.io/ihatetyping/).
 
 ## Clone without the models
 
-    git clone --depth 1 --filter=blob:none --sparse https://github.com/VaishnavSherla/speech-to-text
-    cd speech-to-text
+    git clone --depth 1 --filter=blob:none --sparse https://github.com/VaishnavSherla/ihatetyping
+    cd ihatetyping
     git sparse-checkout set src tools test .github
 
 Built by [Vaishnav Sherla](https://www.linkedin.com/in/vaishnavsherla/).
@@ -36,13 +36,13 @@ If `models/` is empty, fetch the language packs first:
 
 ## Publish on GitHub Pages
 
-1. Push this folder to [VaishnavSherla/speech-to-text](https://github.com/VaishnavSherla/speech-to-text) on the `main` branch. Include the `models/` folder.
+1. Push this folder to [VaishnavSherla/ihatetyping](https://github.com/VaishnavSherla/ihatetyping) on the `main` branch. Include the `models/` folder.
 2. In Settings, Pages, set Source to **GitHub Actions**.
 
 The Pages site itself stays small. The browser downloads a language pack from this GitHub repository when someone first uses that language. GitHub Pages cannot host the full 1.36 GB model set, because a published site may be at most 1 GB.
 
 The workflow fills in the site and repository addresses. For another host, run
-`node build.mjs --site https://your.site/ --repo https://github.com/VaishnavSherla/speech-to-text` and upload `dist/`.
+`node build.mjs --site https://your.site/ --repo https://github.com/VaishnavSherla/ihatetyping` and upload `dist/`.
 
 ## Models and engine
 

@@ -1,5 +1,5 @@
 // Builds dist/ for any static host. No dependencies.
-//   node build.mjs [--site https://vaishnavsherla.github.io/speech-to-text/] [--repo https://github.com/VaishnavSherla/speech-to-text]
+//   node build.mjs [--site https://vaishnavsherla.github.io/ihatetyping/] [--repo https://github.com/VaishnavSherla/ihatetyping]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,12 +10,12 @@ import { FILES } from "./src/js/manifest.js";
 const NAME = "iHateTyping";
 // Paste your own IDs between the quotes. Left empty, nothing is added to the site.
 const GA_ID = process.env.GA_ID || ""; // Google Analytics 4 measurement ID, "G-XXXXXXXXXX"
-const GOATCOUNTER = process.env.GOATCOUNTER || ""; // GoatCounter site code (the "xyz" in xyz.goatcounter.com): no cookies
-const SEARCH_CONSOLE = process.env.SEARCH_CONSOLE || ""; // Search Console "HTML tag" verification code
+const GOATCOUNTER = process.env.GOATCOUNTER ?? "ihatetyping"; // GoatCounter site code (the "xyz" in xyz.goatcounter.com): no cookies
+const SEARCH_CONSOLE = process.env.SEARCH_CONSOLE ?? "BX1CXlfVw9O7rHrERVTgKsbQIwMD1wuxaLggNuGLaRk"; // Search Console "HTML tag" verification code
 const arg = n => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : ""; };
 const gh = process.env.GITHUB_REPOSITORY?.split("/");
 const site = (arg("site") || process.env.SITE_URL || (gh ? `https://${gh[0].toLowerCase()}.github.io/${gh[1]}/` : "http://localhost:8080/")).replace(/\/?$/, "/");
-const repo = arg("repo") || process.env.REPO_URL || (gh ? `https://github.com/${gh.join("/")}` : "https://github.com/VaishnavSherla/speech-to-text");
+const repo = arg("repo") || process.env.REPO_URL || (gh ? `https://github.com/${gh.join("/")}` : "https://github.com/VaishnavSherla/ihatetyping");
 const sha = process.env.GITHUB_SHA || "";
 const githubModels = gh && sha ? `https://raw.githubusercontent.com/${gh.join("/")}/${sha}/models/` : "";
 const root = fileURLToPath(new URL(".", import.meta.url));
@@ -176,7 +176,7 @@ write("llms.txt", `# ${NAME}\n\n> Free speech to text, voice to text and audio t
 write(".nojekyll", "");
 
 const COUNTING = GOATCOUNTER
-  ? `<p>This site uses <a href="https://www.goatcounter.com/privacy">GoatCounter</a> to count visits and which features get used, such as recording, opening a file or exporting subtitles, and the recording language.</p>
+  ? `<p>This site uses <a href="https://www.goatcounter.com/privacy">GoatCounter</a> to count visits and which features get used, such as recording, opening a file or exporting subtitles, the recording language, and when something fails.</p>
 <p>It receives the page or feature name, the site you came from, your browser and system, screen size, language and approximate country. It sets no cookies and does not store your IP address.</p>`
   : GA_ID
     ? `<p>This site uses Google Analytics to count visits and which features get used. Google Analytics sets cookies and receives details such as the page, your browser and approximate location. <a href="https://policies.google.com/privacy">Google's privacy policy</a> applies.</p>`

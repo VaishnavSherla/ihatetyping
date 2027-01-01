@@ -19,6 +19,7 @@ let fade;
 const status = (text, ms) => {
   clearTimeout(fade);
   $("status").textContent = text;
+  $("status").classList.toggle("dismissible", !!ms); // messages that end something get a ✕
   if (ms) fade = setTimeout(() => { if ($("status").textContent === text) $("status").textContent = ""; }, ms); // old errors clear themselves
 };
 
@@ -27,6 +28,7 @@ export const engine = new Engine({
   onProgress: done => job?.progress?.(done),
   onFailure: message => {
     console.error(message);
+    track("error-engine");
     toast("The speech engine stopped, probably out of memory. Close other tabs and start again.", null, 10000);
     job?.fail?.();
   },
@@ -82,6 +84,7 @@ const titleFor = session => T.blocksToText(session.blocks).split(/\s+/).slice(0,
 
 /** Saves a finished recording and shows it. */
 async function finishSession(session, message) {
+  track(hasWords(session) ? "recording-saved" : "no-words");
   session.title ||= titleFor(session);
   forget(session.id);
   await store.save(session).catch(storageFull);
@@ -339,7 +342,7 @@ async function start(take, from = take?.source) {
       setState("idle");
       if (take) {
         if (session.duration >= 1) {
-          try { if (await applyTake(take, session)) return; }
+          try { if (await applyTake(take, session)) { track("recording-saved"); return; } }
           catch (e) { console.warn(e); storageFull(); }
         } else { forget(session.id); await store.remove(session.id); clearTranscript(); status("Nothing was recorded.", 6000); return void (location.hash = `history/${take.id}`); }
         session.title = ""; // the recording is gone or could not be changed: keep the take on its own
@@ -381,6 +384,7 @@ async function start(take, from = take?.source) {
     job = null;
     setState("idle");
     status(err.message, 8000);
+    track("error-start");
     if (take) { location.hash = `history/${take.id}`; toast(err.message, null, 6000); }
   }
 }
@@ -403,7 +407,7 @@ export async function transcribeFile(file) {
   if (!file) return;
   if (job) return toast("Finish the current transcription first.");
   if (document.body.dataset.view !== "record") location.hash = "transcribe";
-  if (file.size > MAX_FILE) return status(`That file is ${mb(file.size)}. The limit is ${mb(MAX_FILE)}. Extract the audio or split it, then try again.`);
+  if (file.size > MAX_FILE) return status(`That file is ${mb(file.size)}. The limit is ${mb(MAX_FILE)}. Extract the audio or split it, then try again.`, 8000);
   track("file-open");
   const chosen = uiLanguage();
   const session = newSession("file", chosen === "auto" ? "en" : chosen);
@@ -459,7 +463,7 @@ export async function transcribeFile(file) {
     job = null;
     setState("idle");
     if (hasWords(session)) await finishSession(session, "Transcription stopped early. The words so far were saved.");
-    else { status(err.message, 8000); await store.remove(session.id); }
+    else { track("error-file"); status(err.message, 8000); await store.remove(session.id); }
   }
 }
 

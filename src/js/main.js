@@ -55,6 +55,8 @@ initDetail();
 initSettings();
 $("undo").onclick = runUndo;
 $("toast").addEventListener("click", e => { if (!e.target.closest("#undo")) hideToast(); }); // tap a note to dismiss it
+$("feedback").addEventListener("click", () => track("feedback"));
+$("status").addEventListener("click", () => { $("status").textContent = ""; });
 addEventListener("appinstalled", () => track("app-installed"));
 addEventListener("hashchange", route);
 document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); $("main").focus(); });

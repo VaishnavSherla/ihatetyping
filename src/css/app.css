@@ -75,7 +75,8 @@ input[role=switch]:checked::after{transform:translateX(18px)}
 .item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;border:0;background:none;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .15s}
 .item[aria-current="page"],.item[aria-checked="true"]{background:var(--fill)}
 .item .grow{flex:1;min-width:0}
-.item .name{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item:focus-visible,.folder>summary:focus-visible{outline-offset:-2px}
+.item .name{display:block;font-weight:600;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .meta{display:flex;justify-content:space-between;gap:8px;color:var(--text-2);font-size:.8rem;margin-top:2px}
 .item .live{color:var(--accent-ink);font-weight:650}
 .pick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--text-2);flex:none}
@@ -158,7 +159,7 @@ body[data-rec=file] .rec{visibility:hidden}
 .detail-head{width:100%;max-width:52rem;margin:0 auto;padding:16px 24px 10px}
 .back{display:none;align-items:center;gap:6px;min-height:40px;text-decoration:none;color:var(--accent-ink);font-weight:560}
 .back::before{content:"";width:9px;height:9px;border-left:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-left:3px}
-#d-title{display:block;width:100%;resize:none;field-sizing:content;border:0;border-radius:8px;background:none;padding:0;font-size:1.6rem;font-weight:700;letter-spacing:-.035em;line-height:1.25;max-height:4em}
+#d-title{display:block;width:100%;resize:none;field-sizing:content;border:0;border-radius:8px;background:none;padding:0;font-size:1.6rem;font-weight:700;letter-spacing:-.015em;line-height:1.55;max-height:4.65em}
 .detail-head .weak{margin:4px 0 12px}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .spacer{flex:1}
@@ -370,7 +371,7 @@ html:not(:has(main.page)){overflow:hidden;overscroll-behavior:none}
 .folder>summary::-webkit-details-marker{display:none}
 .folder>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(-45deg);transition:transform .2s var(--ease)}
 .folder[open]>summary::before{transform:rotate(45deg)}
-.folder>summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder>summary span{line-height:1.7;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .folder>summary small{color:var(--text-2);font-weight:500}
 .folder>ul{padding-left:14px}
 .folder-form{padding:4px 14px 14px;display:flex;flex-direction:column;gap:10px}
@@ -378,7 +379,7 @@ html:not(:has(main.page)){overflow:hidden;overscroll-behavior:none}
 .folder-form .chips{display:flex;flex-wrap:wrap;gap:6px}
 .folder-form .chips:empty{display:none}
 #d-folder{max-width:55%;font-weight:500}
-#d-folder-name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#d-folder-name{line-height:1.7;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* nothing saved yet: no empty sidebar beside the recorder */
 @media (min-width:900px){body.no-saved .library{display:none}body.no-saved .shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "main"}}
 /* drag a recording onto a folder */
@@ -390,5 +391,8 @@ body.moving .item{pointer-events:auto;cursor:grabbing}
 #drop-bar{position:sticky;bottom:8px;display:flex;gap:8px;padding:8px;margin-top:8px;border-radius:16px;background:var(--card)}
 #drop-bar[hidden],#drop-bar [hidden]{display:none}
 #drop-bar span{flex:1;display:grid;place-items:center;min-height:48px;border-radius:10px;border:1px dashed var(--line);font-weight:600;font-size:.9rem}
-.ghost{position:fixed;left:0;top:0;z-index:60;max-width:220px;padding:8px 14px;border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgb(0 0 0/.22);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ghost{line-height:1.7;position:fixed;left:0;top:0;z-index:60;max-width:220px;padding:8px 14px;border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgb(0 0 0/.22);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #toast{cursor:pointer}
+#toast-close{flex:none;min-width:40px;padding:0;justify-content:center}
+#status:not(:empty){cursor:pointer}
+#status.dismissible:not(:empty)::after{content:" ✕" / "";padding-left:6px;font-weight:700}
