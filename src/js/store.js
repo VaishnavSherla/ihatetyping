@@ -36,6 +36,13 @@ export const remove = async id => {
   await run("sessions", "readwrite", o => o.delete(id));
   await run("audio", "readwrite", o => o.delete(range(id)));
 };
+/** Bytes used by saved sound and by everything written down. */
+export async function usage() {
+  let audio = 0;
+  await run("audio", "readonly", o => { o.openCursor().onsuccess = e => { const c = e.target.result; if (c) { audio += c.value.pcm.byteLength; c.continue(); } }; });
+  const text = new Blob([JSON.stringify(await list())]).size;
+  return { audio, text };
+}
 export async function wipe() {
   (await db()).close(); opening = handle = null;
   await new Promise(resolve => { const r = indexedDB.deleteDatabase(NAME); r.onsuccess = r.onerror = r.onblocked = resolve; });

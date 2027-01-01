@@ -29,8 +29,9 @@ async function listMicrophones() {
 }
 async function showStorage() {
   const have = await models.stored();
-  const est = await navigator.storage?.estimate?.();
-  $("storage").textContent = est ? `Using ${mb(est.usage)} on this device.` : "";
+  const used = await store.usage();
+  $("use-audio").textContent = mb(used.audio);
+  $("use-text").textContent = used.text < 1e6 ? `${Math.ceil(used.text / 1000)}\u00a0KB` : mb(used.text);
   const speech = Object.keys(models.FILES).filter(f => f.endsWith(".tzf"));
   const rank = file => {
     const codes = languagesOfModel(file).map(l => l.code);
@@ -78,7 +79,7 @@ export function initSettings() {
     await flushAll(); await commitDelete();
     const all = await store.list();
     if (!all.length) return toast("There are no recordings to back up yet.");
-    saveFile(`speech-to-text-backup-${new Date().toISOString().slice(0, 10)}.json`, backup(all), "application/json");
+    saveFile(`ihatetyping-backup-${new Date().toISOString().slice(0, 10)}.json`, backup(all), "application/json");
   };
   $("import-button").onclick = () => $("import").click();
   $("import").onchange = async () => {
@@ -87,13 +88,14 @@ export function initSettings() {
       const time = c => Number.isFinite(c?.start) && Number.isFinite(c?.end) && typeof c.text === "string";
       const ok = s => s && typeof s.id === "string" && /^[\w-]{1,64}$/.test(s.id) && typeof s.title === "string" && Number.isFinite(s.created) &&
         Array.isArray(s.blocks) && s.blocks.every(b => Array.isArray(b) && b.every(w => typeof w?.text === "string")) &&
+        (s.folder === undefined || typeof s.folder === "string") &&
         (s.cues === undefined || (Array.isArray(s.cues) && s.cues.every(time)));
-      if (!["speechtotext", "offlinespeech", "bollikh"].includes(data.app) || !Array.isArray(data.sessions) || !data.sessions.every(ok)) throw new Error();
+      if (!["ihatetyping", "speechtotext", "offlinespeech", "bollikh"].includes(data.app) || !Array.isArray(data.sessions) || !data.sessions.every(ok)) throw new Error();
       let added = 0;
       for (const s of data.sessions) if (!await store.load(s.id)) { await store.save(s); added++; }
       toast(`Restored ${added} recording${added === 1 ? "" : "s"}. Existing ones were left unchanged.`);
       emit("sessions");
-    } catch { toast("That is not a Speech to Text backup file. Choose one made with Back up.", null, 6000); }
+    } catch { toast("That is not a backup file from this app. Choose one made with Back up.", null, 6000); }
     $("import").value = "";
   };
   $("delete-everything").onclick = async () => {

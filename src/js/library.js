@@ -1,12 +1,14 @@
 // The list of saved recordings: search, select, bulk actions.
 import * as store from "./store.js";
 import * as T from "./text.js";
+import { tree, folderPaths } from "./folders.js";
 import { activeId, isBusy } from "./record.js";
-import { $, el, on, emit, confirmAction, saveFile, backup, commitDelete, pendingDelete, forget, hideToast } from "./ui.js";
+import { $, el, on, emit, confirmAction, saveFile, backup, commitDelete, pendingDelete, forget, hideToast, flushAll, pickFolder, toast } from "./ui.js";
 
 let selecting = false, shown = [], run = 0;
 const picked = new Set();
 let anchor = null, dragged = false;
+const closed = new Set(); // folders the person has folded away
 
 const boxes = () => [...$("history-list").querySelectorAll("[role=checkbox]")];
 function paint() {
@@ -66,13 +68,20 @@ function day(t) {
     : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
 }
 const length = s => T.clock(s).replace(/^00:/, "");
+// no sidebar until there is something to put in it; remembered, so the page does not jump on the next visit
+function markSaved(any) {
+  document.body.classList.toggle("no-saved", !any);
+  try { localStorage.setItem("speechtotext.saved", any ? "1" : ""); } catch { }
+}
+try { if (localStorage.getItem("speechtotext.saved")) document.body.classList.remove("no-saved"); } catch { }
 
 export async function showLibrary() {
   const mine = ++run;
   const query = $("history-search").value.trim().toLocaleLowerCase();
   const all = (await store.list()).filter(s => s.id !== pendingDelete?.id);
   if (mine !== run) return;
-  shown = all.filter(s => s.id !== activeId() && (!query || (s.title + " " + T.textOf(s)).toLocaleLowerCase().includes(query)));
+  markSaved(all.some(s => s.id !== activeId()));
+  shown = all.filter(s => s.id !== activeId() && (!query || (s.title + " " + (s.folder || "") + " " + T.textOf(s)).toLocaleLowerCase().includes(query)));
   // nothing left: drop out of select mode and forget the old search
   if (!all.length) {
     $("history-search").value = "";
@@ -87,7 +96,7 @@ export async function showLibrary() {
     const name = /^Recording \d+[\/.-]\d+[\/.-]\d+, /.test(s.title) ? "New recording" : s.title || "Untitled recording";
     const body = el("span", { className: "grow" },
       el("span", { className: "name", textContent: name, dir: "auto" }),
-      el("span", { className: "meta" }, el("span", { textContent: day(s.created) }), el("span", { className: "num", textContent: length(s.duration) })));
+      el("span", { className: "meta" }, el("span", { textContent: selecting && s.folder ? `${day(s.created)} · ${s.folder}` : day(s.created) }), el("span", { className: "num", textContent: length(s.duration) })));
     let item;
     if (selecting) {
       item = el("button", { type: "button", className: "item" }, el("span", { className: "pick", ariaHidden: "true" }), body);
@@ -107,7 +116,16 @@ export async function showLibrary() {
     item.dataset.id = s.id;
     return el("li", {}, item);
   };
-  const rows = shown.map(row);
+  // folders only while browsing: searching and selecting use one flat list, so nothing is hidden from them
+  const folderRow = (node, name) => {
+    const box = el("details", { className: "folder", open: !closed.has(node.path) || open && node.items.some(s => s.id === open) },
+      el("summary", {}, el("span", { textContent: name, dir: "auto" }), el("small", { textContent: node.count })),
+      el("ul", { className: "list" }, ...level(node)));
+    box.ontoggle = () => box.open ? closed.delete(node.path) : closed.add(node.path);
+    return el("li", {}, box);
+  };
+  const level = node => [...[...node.folders].sort(([a], [b]) => a.localeCompare(b)).map(([name, child]) => folderRow(child, name)), ...node.items.map(row)];
+  const rows = query || selecting ? shown.map(row) : level(tree(shown));
   if (live && !selecting) rows.unshift(el("li", {}, el("a", { className: "item", href: "#transcribe" },
     el("span", { className: "grow" }, el("span", { className: "name", textContent: "In progress" }), el("span", { className: "meta live", textContent: "Tap to return" })))));
   $("history-skeleton").hidden = true;
@@ -126,7 +144,7 @@ function updateBulk() {
   $("bulk").hidden = !selecting;
   $("picked-count").textContent = `${n} selected`;
   $("select-all").textContent = shown.length && n === shown.length ? "Deselect all" : "Select all";
-  for (const id of ["bulk-delete", "bulk-audio", "bulk-export"]) $(id).disabled = !n;
+  for (const id of ["bulk-delete", "bulk-audio", "bulk-folder", "bulk-export"]) $(id).disabled = !n;
 }
 export function stopSelecting() {
   if (!selecting) return;
@@ -159,7 +177,23 @@ export function initLibrary() {
   };
   $("bulk-delete").onclick = () => bulk("Delete recordings", "Text and audio are removed. This cannot be undone.", "Delete", store.remove);
   $("bulk-audio").onclick = () => bulk("Remove audio", "The text stays. This cannot be undone.", "Remove audio", store.removeAudio);
-  $("bulk-export").onclick = () => saveFile("speech-to-text-backup-selected.json", backup(chosen()), "application/json");
+  $("bulk-export").onclick = () => saveFile("ihatetyping-backup-selected.json", backup(chosen()), "application/json");
+  $("bulk-folder").onclick = async () => {
+    const rows = chosen();
+    if (!rows.length) return;
+    const folder = await pickFolder("", folderPaths(await store.list()));
+    if (folder === null) return;
+    await flushAll(); await commitDelete();
+    hideToast();
+    for (const { id } of rows) {
+      const s = await store.load(id);
+      if (s) await store.save({ ...s, folder });
+    }
+    stopSelecting();
+    emit("sessions");
+    emit("removed", rows.map(s => s.id)); // an open recording reloads with its new folder
+    toast(folder ? `Moved ${rows.length} to ${folder}` : `Moved ${rows.length} out of folders`);
+  };
   let timer;
   $("history-search").oninput = () => { clearTimeout(timer); timer = setTimeout(showLibrary, 120); };
   $("new-rec").onclick = () => { if (!isBusy()) $("status").textContent = ""; };

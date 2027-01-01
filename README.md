@@ -1,4 +1,4 @@
-# Speech to Text
+# iHateTyping
 
 Free speech to text, voice to text and audio to text that runs on your own device.
 
@@ -8,7 +8,8 @@ Free speech to text, voice to text and audio to text that runs on your own devic
 - Works offline after a model downloads once. Installable as an app
 - Voice-recorder style library with search, playback, backup, and export to TXT, Markdown, SRT, VTT, JSON and WAV
 - Edit as plain text or line by line with timings. Subtitle exports always include your edits
-- No server, account or analytics
+- Folders (for example Work/Meetings) to organise recordings
+- No server or account. Optional visit counting: set `GA_ID` at the top of `build.mjs`; it never sees audio or text
 
 If it is useful to you, please star the repository: [github.com/VaishnavSherla/speech-to-text](https://github.com/VaishnavSherla/speech-to-text).
 

@@ -2,6 +2,7 @@
 import { loadSettings, saveSettings } from "./settings.js";
 import * as store from "./store.js";
 import { byCode } from "./languages.js";
+import { cleanPath } from "./folders.js";
 
 export const $ = id => document.getElementById(id);
 export const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
@@ -44,6 +45,23 @@ export function confirmAction(title, body, yes) {
   d.returnValue = "no";
   d.showModal();
   return new Promise(r => d.addEventListener("close", () => r(d.returnValue === "yes"), { once: true }));
+}
+
+/** Asks which folder. Resolves to a tidy path ("" means no folder), or null if cancelled. */
+export function pickFolder(current, paths) {
+  const d = $("folder-dialog"), input = $("folder-name");
+  input.value = current;
+  let result = null;
+  const done = value => { result = cleanPath(value); d.close(); };
+  $("folder-list").replaceChildren(...["", ...paths].filter(p => p || current).map(p => {
+    const b = el("button", { type: "button", className: "btn", textContent: p || "No folder" });
+    b.onclick = () => done(p);
+    return b;
+  }));
+  $("folder-form").onsubmit = e => { e.preventDefault(); done(input.value); };
+  $("folder-close").onclick = () => d.close();
+  d.showModal();
+  return new Promise(r => d.addEventListener("close", () => r(result), { once: true }));
 }
 
 export function saveFile(name, data, type) {

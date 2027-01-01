@@ -2,9 +2,10 @@
 import * as store from "./store.js";
 import * as T from "./text.js";
 import { cuesOf, retime, splitCue, mergeCues, parseTime } from "./edit.js";
+import { folderPaths } from "./folders.js";
 import { playbackWave } from "./wave.js";
 import { activeId, updatePill, startTake } from "./record.js";
-import { $, el, on, emit, toast, copy, saveFile, fileName, autosave, flush, confirmAction, deleteSoon, pendingDelete, langLabel } from "./ui.js";
+import { $, el, on, emit, toast, copy, saveFile, fileName, autosave, flush, confirmAction, deleteSoon, pendingDelete, langLabel, pickFolder } from "./ui.js";
 
 let session = null, chunks = [], audioUrl = null, base = null, wave, run = 0, frame = 0;
 const audio = () => $("d-audio");
@@ -33,6 +34,7 @@ export async function openDetail(id) {
   $("detail").hidden = false;
   $("d-title").value = session.title;
   $("d-saved").textContent = "";
+  $("d-folder-name").textContent = session.folder || "Folder";
   $("d-meta").textContent = `${new Date(session.created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · ${langLabel(session.lang)} · ${short(session.duration)}`;
   document.querySelector('#d-mode input[value="text"]').checked = true;
   setAudio();
@@ -210,6 +212,16 @@ export function initDetail() {
   };
   $("cues").addEventListener("focusin", openCue);
   $("cues").addEventListener("pointerdown", openCue);
+  $("d-folder").onclick = async () => {
+    const id = session.id;
+    const folder = await pickFolder(session.folder || "", folderPaths(await store.list()));
+    if (folder === null || session?.id !== id) return;
+    session.folder = folder;
+    $("d-folder-name").textContent = folder || "Folder";
+    autosave(session);
+    await flush(id);
+    toast(folder ? `Moved to ${folder}` : "Moved out of its folder");
+  };
   $("d-delete").onclick = async () => {
     const id = session.id;
     await flush(id);

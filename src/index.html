@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://raw.githubusercontent.com https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
-<title>Free Speech to Text: Transcribe Mic, Tab Audio and Files, Offline</title>
+<title>Speech to Text, Free and Offline | iHateTyping</title>
 <meta name="description" content="Free speech to text for your microphone, browser tab or computer audio, and files. English, Hindi, Telugu, Tamil and 70 more. Runs on your device, no uploads.">
-<meta name="application-name" content="Speech to Text">
+<meta name="application-name" content="iHateTyping">
 <link rel="canonical" href="{{SITE}}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Free Speech to Text Online: Voice to Text and Audio to Text">
+<meta property="og:title" content="iHateTyping: free speech to text, voice to text and audio to text">
 <meta property="og:description" content="Transcribe your microphone, a browser tab, computer audio or files. No account, no uploads, works offline.">
 <meta property="og:url" content="{{SITE}}">
 <meta property="og:image" content="{{SITE}}icons/og.png">
-<meta property="og:site_name" content="Speech to Text">
+<meta property="og:site_name" content="iHateTyping">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Speech to Text Online: Voice to Text and Audio to Text">
+<meta name="twitter:title" content="iHateTyping: free speech to text, voice to text and audio to text">
 <meta name="twitter:description" content="Transcribe your microphone, a browser tab, computer audio or files. No account, no uploads, works offline.">
 <meta name="author" content="Vaishnav Sherla">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -30,7 +30,7 @@
 <script type="application/ld+json">{{JSONLD}}</script>
 <script type="module" src="js/main.js"></script>
 </head>
-<body data-view="record" data-rec="idle">
+<body class="no-saved" data-view="record" data-rec="idle">
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
 <header class="bar">
@@ -57,6 +57,7 @@
   <div id="bulk" class="bulk" hidden>
     <button type="button" id="select-all" class="btn">Select all</button>
     <span id="picked-count" class="weak" aria-live="polite"></span>
+    <button type="button" id="bulk-folder" class="btn">Folder</button>
     <button type="button" id="bulk-export" class="btn">Back up</button>
     <button type="button" id="bulk-audio" class="btn">Remove audio</button>
     <button type="button" id="bulk-delete" class="btn danger">Delete</button>
@@ -74,13 +75,16 @@
   <div class="rec-body" id="rec-body">
     <div class="intro">
       <h1 id="h-record" tabindex="-1">Speech to text</h1>
-      <p>Your voice<span data-computer>, computer audio</span> or a file, as text. Stays on this device.</p>
+      <p>Your voice<span data-computer>, tab audio</span> or a file. Nothing leaves this device.</p>
     </div>
     <p id="status" role="status"></p>
     <div id="download" class="notice" hidden><span id="download-text"></span><progress id="download-bar" max="1" value="0" aria-label="Download progress"></progress></div>
     <div id="quiet" class="notice warn" hidden><span id="quiet-text"></span><button type="button" id="keep" class="btn">Keep recording</button><button type="button" id="more" class="btn plain">Add 1 minute</button></div>
-    <div id="transcript" class="transcript" aria-label="Live transcript"></div>
-    <div id="skeleton" class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="paper">
+      <div id="transcript" class="transcript" aria-label="Live transcript"></div>
+      <p class="ph transcript"><span class="ph-idle">Press the red button and talk. Your words appear here.</span><span class="ph-live">Start talking. Your words appear here.</span><span class="ph-file">Reading your file. Its words appear here.</span></p>
+      <div id="skeleton" class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
   </div>
   <div class="dock">
     <div class="meterline">
@@ -93,9 +97,9 @@
       <div class="side end"><button type="button" id="cancel-file" class="btn" hidden>Cancel</button></div>
     </div>
     <div class="options">
-      <button type="button" id="lang-button" class="btn plain picker" aria-haspopup="dialog">English</button>
-      <button type="button" id="computer" class="btn plain" data-computer>Computer audio</button>
-      <button type="button" id="upload" class="btn plain">Open file</button>
+      <button type="button" id="lang-button" class="btn picker" aria-haspopup="dialog">English</button>
+      <button type="button" id="computer" class="btn" data-computer>Computer audio</button>
+      <button type="button" id="upload" class="btn">Open file</button>
     </div>
     <input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.webm,.ogg,.flac" hidden>
   </div>
@@ -108,7 +112,7 @@
   <div id="detail-skeleton" class="skeleton pad" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="detail" hidden>
     <div class="detail-head">
-      <div class="topline"><a class="back" href="#history">Recordings</a><span class="spacer"></span><button type="button" id="d-delete" class="btn plain danger">Delete</button></div>
+      <div class="topline"><a class="back" href="#history">Recordings</a><span class="spacer"></span><button type="button" id="d-folder" class="btn picker" aria-haspopup="dialog"><span id="d-folder-name">Folder</span></button><button type="button" id="d-delete" class="btn plain danger">Delete</button></div>
       <label class="sr-only" id="d-title-label" for="d-title">Title</label>
       <textarea id="d-title" name="title" rows="1" autocomplete="off" maxlength="200"></textarea>
       <p class="weak"><span id="d-meta"></span> <span id="d-saved" role="status"></span></p>
@@ -165,7 +169,8 @@
     <summary>Storage and backup</summary>
     <div id="models-skeleton" class="skeleton pad" aria-hidden="true"><i></i><i></i></div>
     <ul id="models" class="list"></ul>
-    <p id="storage" class="row weak"></p>
+    <p class="row"><span>Audio</span><span id="use-audio" class="weak num"></span></p>
+    <p class="row"><span>Transcripts</span><span id="use-text" class="weak num"></span></p>
     <div class="row actions">
       <button type="button" id="export-all" class="btn">Back up all</button>
       <button type="button" id="import-button" class="btn">Restore</button>
@@ -202,6 +207,15 @@
     <button type="button" data-export="wav" id="d-wav"><b>Audio (WAV)</b><small>The recorded sound</small></button>
     <button type="button" id="d-unaudio" class="danger"><b>Remove audio</b><small>Keeps the text and frees space</small></button>
   </div>
+</dialog>
+<dialog id="folder-dialog" class="sheet" aria-labelledby="h-folder">
+  <div class="sheet-head"><h2 id="h-folder">Folder</h2><button type="button" class="btn plain" id="folder-close">Cancel</button></div>
+  <form id="folder-form" class="folder-form">
+    <div id="folder-list" class="chips"></div>
+    <label class="sr-only" for="folder-name">Folder name</label>
+    <input id="folder-name" name="folder" placeholder="Work/Meetings" autocomplete="off" maxlength="160" enterkeyhint="done">
+    <button class="btn filled" id="folder-save">Save</button>
+  </form>
 </dialog>
 <dialog id="confirm" class="alert" aria-labelledby="confirm-title">
   <h2 id="confirm-title"></h2><p id="confirm-body"></p>

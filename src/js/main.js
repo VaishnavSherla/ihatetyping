@@ -8,6 +8,9 @@ import { initSettings, showSettings } from "./preferences.js";
 import { $, state, update, applyLook, toast, runUndo, flushAll, commitDelete } from "./ui.js";
 
 const homeTitle = document.title;
+// a reload must open at the top, not where the page had been nudged to
+history.scrollRestoration = "manual";
+scrollTo(0, 0);
 const TITLES = { history: "Recordings", detail: "Recording", settings: "Settings" };
 const DEPTH = { record: 0, history: 1, detail: 2, settings: 3 };
 const HEADING = { record: "h-record", history: "h-history", settings: "h-settings" };
@@ -24,7 +27,7 @@ function show({ view, id }, first) {
   document.body.dataset.view = view;
   const tab = view === "detail" ? "history" : view;
   document.querySelectorAll("[data-tab]").forEach(a => a.ariaCurrent = a.dataset.tab === tab ? "page" : null);
-  document.title = TITLES[view] ? `${TITLES[view]} · Speech to Text` : homeTitle;
+  document.title = TITLES[view] ? `${TITLES[view]} · iHateTyping` : homeTitle;
   if (view !== "history") stopSelecting();
   if (view === "detail") openDetail(id); else closeDetail();
   if (view === "settings") showSettings();
@@ -67,7 +70,7 @@ function showInstall() {
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
 $("install").onclick = async () => {
   if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; showInstall(); }
-  else toast("In Safari, open the Share menu and choose Add to Home Screen.", null, 8000);
+  else toast("Open the Share menu and choose Add to Home Screen.", null, 8000);
 };
 showInstall();
 
